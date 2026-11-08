@@ -1,0 +1,211 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TileSharp.ViewModels"
+             xmlns:c="using:TileSharp.Controls"
+             x:Class="TileSharp.Views.TerrainLookEditor"
+             x:DataType="vm:TerrainEditViewModel">
+    <!-- how a terrain looks: style, colours, texture and its frames, edge shape, waves -->
+    <UserControl.Styles>
+        <Style Selector="Slider">
+            <Setter Property="Margin" Value="0,-10" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Spacing="2">
+            <!-- its own look (a terrain drawn with a surface takes the surface's instead) -->
+            <StackPanel IsVisible="{Binding OwnLook}" Spacing="2">
+                <c:Field Header="Style">
+                    <ComboBox ItemsSource="{x:Static vm:TerrainSetTabViewModel.Styles}" SelectedItem="{Binding Style}" HorizontalAlignment="Stretch" />
+                </c:Field>
+
+                <!-- look -->
+                <TextBlock Classes="caption" Text="LOOK" Margin="0,10,0,2" />
+                <c:Field Header="Colour">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                        <ColorPicker Color="{Binding ColorValue}" IsAlphaEnabled="False" />
+                        <TextBox Grid.Column="1" Text="{Binding Color, UpdateSourceTrigger=LostFocus}" />
+                    </Grid>
+                </c:Field>
+                <c:Field Header="Texture">
+                    <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="2">
+                        <TextBox Text="{Binding Texture, UpdateSourceTrigger=LostFocus}" Watermark="none: plain colours" />
+                        <Button Grid.Column="1" Classes="ghost" Command="{Binding BrowseTextureCommand}" ToolTip.Tip="Choose…">
+                            <c:Icon Data="{StaticResource I.Folder}" />
+                        </Button>
+                        <Button Grid.Column="2" Classes="ghost" Command="{Binding EditTextureCommand}" IsVisible="{Binding HasTexture}"
+                                ToolTip.Tip="Edit it in the pixel editor (its frames too)">
+                            <c:Icon Data="{StaticResource I.Pencil}" />
+                        </Button>
+                    </Grid>
+                </c:Field>
+                <!-- an animated texture: frames side by side in the image -->
+                <c:Field Header="Frames" IsVisible="{Binding HasTexture}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="dim" FontSize="12" Text="{Binding FramesText}" TextWrapping="Wrap" />
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <Button Name="AnimateTextureButton" Classes="ghost" Padding="8,3" Command="{Binding AnimateTextureCommand}" IsVisible="{Binding CanAnimateTexture}"
+                                    ToolTip.Tip="Make the texture an animation and draw its frames in the pixel editor">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <c:Icon Data="{StaticResource I.Play}" />
+                                    <TextBlock Text="Animate" FontSize="12" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Button Classes="ghost" Padding="8,3" Command="{Binding EditTextureCommand}" IsVisible="{Binding HasFrames}"
+                                    ToolTip.Tip="Draw, add and reorder frames in the pixel editor's timeline">
+                                <TextBlock Text="Edit Frames" FontSize="12" />
+                            </Button>
+                            <Button Classes="ghost" Padding="8,3" Command="{Binding StopAnimatingCommand}" IsVisible="{Binding HasFrames}"
+                                    ToolTip.Tip="Back to a still texture (the image stays as it is)">
+                                <TextBlock Text="Make Still" FontSize="12" />
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </c:Field>
+                <c:Field Header="Frame time" IsVisible="{Binding HasFrames}" ToolTip.Tip="How long each frame shows; set frames one by one in the pixel editor">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
+                        <TextBox Text="{Binding FrameDuration, UpdateSourceTrigger=LostFocus}" />
+                        <TextBlock Grid.Column="1" Classes="dim" Text="ms" VerticalAlignment="Center" />
+                    </Grid>
+                </c:Field>
+                <StackPanel IsVisible="{Binding IsTexture}">
+                    <c:Field Header="Rim">
+                        <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="6">
+                            <CheckBox IsChecked="{Binding HasRim}" ToolTip.Tip="A band of colour along the edge" />
+                            <ColorPicker Grid.Column="1" Color="{Binding RimValue}" IsAlphaEnabled="False" IsVisible="{Binding HasRim}" />
+                            <TextBox Grid.Column="2" Text="{Binding Rim, UpdateSourceTrigger=LostFocus}" Watermark="none" IsVisible="{Binding HasRim}" />
+                        </Grid>
+                    </c:Field>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsAnimated}">
+                    <c:Field Header="Deep" ToolTip.Tip="The body's colour when there's no texture (a texture is the body otherwise)">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                            <ColorPicker Color="{Binding DeepValue}" IsAlphaEnabled="False" />
+                            <TextBox Grid.Column="1" Text="{Binding Deep, UpdateSourceTrigger=LostFocus}" />
+                        </Grid>
+                    </c:Field>
+                    <c:Field Header="Shallow">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                            <ColorPicker Color="{Binding ShallowValue}" IsAlphaEnabled="False" />
+                            <TextBox Grid.Column="1" Text="{Binding Shallow, UpdateSourceTrigger=LostFocus}" />
+                        </Grid>
+                    </c:Field>
+                    <c:Field Header="Shore">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                            <ColorPicker Color="{Binding ShoreValue}" IsAlphaEnabled="False" />
+                            <TextBox Grid.Column="1" Text="{Binding Shore, UpdateSourceTrigger=LostFocus}" />
+                        </Grid>
+                    </c:Field>
+                    <c:Field Header="Glint">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="6">
+                            <ColorPicker Color="{Binding GlintValue}" IsAlphaEnabled="False" />
+                            <TextBox Grid.Column="1" Text="{Binding Glint, UpdateSourceTrigger=LostFocus}" />
+                        </Grid>
+                    </c:Field>
+                </StackPanel>
+            </StackPanel>
+
+            <!-- edges -->
+            <DockPanel Margin="0,12,0,2">
+                <Button DockPanel.Dock="Right" Classes="ghost" Command="{Binding ResetEdgeCommand}" IsEnabled="{Binding !IsDefaultEdge}"
+                        ToolTip.Tip="Back to the original look" Padding="6,2">
+                    <TextBlock Text="Reset" FontSize="12" />
+                </Button>
+                <TextBlock Classes="caption" Text="EDGES" VerticalAlignment="Center" />
+            </DockPanel>
+            <c:Field Header="Shape">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button Classes="ghost mode" Classes.on="{Binding IsOrganic}" Command="{Binding SetShapeCommand}" CommandParameter="Organic"
+                            ToolTip.Tip="Rounded, broken up by noise">
+                        <TextBlock Text="Organic" FontSize="12" />
+                    </Button>
+                    <Button Classes="ghost mode" Classes.on="{Binding IsSmooth}" Command="{Binding SetShapeCommand}" CommandParameter="Smooth"
+                            ToolTip.Tip="Clean, rounded transitions">
+                        <TextBlock Text="Smooth" FontSize="12" />
+                    </Button>
+                    <Button Classes="ghost mode" Classes.on="{Binding IsBlocky}" Command="{Binding SetShapeCommand}" CommandParameter="Blocky"
+                            ToolTip.Tip="Square quarters, like classic autotiles">
+                        <TextBlock Text="Blocky" FontSize="12" />
+                    </Button>
+                </StackPanel>
+            </c:Field>
+            <c:Field Header="Roughness" ToolTip.Tip="How ragged the edge is" IsVisible="{Binding IsOrganic}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" MinWidth="34" TextAlignment="Right" VerticalAlignment="Center">
+                        <Run Text="{Binding Roughness}" /><Run Text="%" Foreground="{StaticResource TextDim}" />
+                    </TextBlock>
+                    <Slider Minimum="0" Maximum="100" Value="{Binding Roughness}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                </DockPanel>
+            </c:Field>
+            <c:Field Header="Grain" ToolTip.Tip="Size of the raggedness: 1 is per pixel, higher is clumpier" IsVisible="{Binding IsOrganic}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" MinWidth="34" TextAlignment="Right" VerticalAlignment="Center">
+                        <Run Text="{Binding Grain}" /><Run Text=" px" Foreground="{StaticResource TextDim}" />
+                    </TextBlock>
+                    <Slider Minimum="1" Maximum="6" Value="{Binding Grain}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                </DockPanel>
+            </c:Field>
+            <c:Field Header="Spread" ToolTip.Tip="How far it reaches across cells: negative is thinner, positive bulges" IsVisible="{Binding CanSpread}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" MinWidth="34" TextAlignment="Right" VerticalAlignment="Center">
+                        <Run Text="{Binding Spread}" /><Run Text="%" Foreground="{StaticResource TextDim}" />
+                    </TextBlock>
+                    <Slider Minimum="-30" Maximum="30" Value="{Binding Spread}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                </DockPanel>
+            </c:Field>
+            <!-- bands of its own look -->
+            <StackPanel IsVisible="{Binding OwnLook}" Spacing="2">
+                <StackPanel IsVisible="{Binding IsTexture}">
+                    <c:Field Header="Rim width" ToolTip.Tip="Width of the rim band, in % of a cell">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" MinWidth="34" TextAlignment="Right" VerticalAlignment="Center">
+                                <Run Text="{Binding RimWidth}" /><Run Text="%" Foreground="{StaticResource TextDim}" />
+                            </TextBlock>
+                            <Slider Minimum="0" Maximum="40" Value="{Binding RimWidth}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                        </DockPanel>
+                    </c:Field>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsAnimated}">
+                    <c:Field Header="Shore" ToolTip.Tip="Width of the shore band, in % of a cell">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" MinWidth="34" TextAlignment="Right" VerticalAlignment="Center">
+                                <Run Text="{Binding ShoreWidth}" /><Run Text="%" Foreground="{StaticResource TextDim}" />
+                            </TextBlock>
+                            <Slider Minimum="0" Maximum="40" Value="{Binding ShoreWidth}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                        </DockPanel>
+                    </c:Field>
+                    <c:Field Header="Shallows" ToolTip.Tip="How far the shallow water reaches in before it gets deep">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" MinWidth="34" TextAlignment="Right" VerticalAlignment="Center">
+                                <Run Text="{Binding ShallowWidth}" /><Run Text="%" Foreground="{StaticResource TextDim}" />
+                            </TextBlock>
+                            <Slider Minimum="0" Maximum="80" Value="{Binding ShallowWidth}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                        </DockPanel>
+                    </c:Field>
+                    <c:Field Header="Glints" ToolTip.Tip="How many glints sparkle on the water">
+                        <DockPanel>
+                            <TextBlock DockPanel.Dock="Right" MinWidth="34" TextAlignment="Right" VerticalAlignment="Center">
+                                <Run Text="{Binding Glints}" /><Run Text="%" Foreground="{StaticResource TextDim}" />
+                            </TextBlock>
+                            <Slider Minimum="0" Maximum="300" Value="{Binding Glints}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                        </DockPanel>
+                    </c:Field>
+                </StackPanel>
+                <c:Field Header="Shadow" ToolTip.Tip="A soft dark band outside the edge, for depth">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" MinWidth="34" TextAlignment="Right" VerticalAlignment="Center">
+                            <Run Text="{Binding ShadowWidth}" /><Run Text="%" Foreground="{StaticResource TextDim}" />
+                        </TextBlock>
+                        <Slider Minimum="0" Maximum="40" Value="{Binding ShadowWidth}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                    </DockPanel>
+                </c:Field>
+                <c:Field Header="Darkness" ToolTip.Tip="How dark the shadow is">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" MinWidth="34" TextAlignment="Right" VerticalAlignment="Center">
+                            <Run Text="{Binding ShadowOpacity}" /><Run Text="%" Foreground="{StaticResource TextDim}" />
+                        </TextBlock>
+                        <Slider Minimum="0" Maximum="100" Value="{Binding ShadowOpacity}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                    </DockPanel>
+                </c:Field>
+                <CheckBox IsChecked="{Binding Waves}" Content="Waves: strokes drift across it, glints twinkle" IsVisible="{Binding IsAnimated}" Margin="0,6,0,0" />
+            </StackPanel>
+    </StackPanel>
+</UserControl>

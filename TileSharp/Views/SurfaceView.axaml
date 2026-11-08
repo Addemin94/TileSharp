@@ -1,0 +1,124 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TileSharp.ViewModels"
+             xmlns:c="using:TileSharp.Controls"
+             x:Class="TileSharp.Views.SurfaceView"
+             x:DataType="vm:SurfaceTabViewModel">
+    <ScrollViewer Background="{StaticResource Bg}" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="20,16" Spacing="12" MaxWidth="980" HorizontalAlignment="Left">
+            <!-- the surface in a little map -->
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                    <TextBlock Classes="dim" Text="edge" VerticalAlignment="Center" />
+                    <Button Classes="ghost mode" Classes.on="{Binding IsOrganic}" Command="{Binding SetPreviewShapeCommand}" CommandParameter="Organic">
+                        <TextBlock Text="Organic" FontSize="12" />
+                    </Button>
+                    <Button Classes="ghost mode" Classes.on="{Binding IsSmooth}" Command="{Binding SetPreviewShapeCommand}" CommandParameter="Smooth">
+                        <TextBlock Text="Smooth" FontSize="12" />
+                    </Button>
+                    <Button Classes="ghost mode" Classes.on="{Binding IsBlocky}" Command="{Binding SetPreviewShapeCommand}" CommandParameter="Blocky">
+                        <TextBlock Text="Blocky" FontSize="12" />
+                    </Button>
+                    <TextBlock Classes="dim" Text="over" VerticalAlignment="Center" Margin="10,0,0,0" />
+                    <ComboBox ItemsSource="{Binding Backdrops}" SelectedItem="{Binding Backdrop}" MinWidth="170">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="vm:BackdropChoice">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <c:Icon Data="{StaticResource I.Surface}" />
+                    <TextBlock Classes="h2" Text="{Binding Title}" VerticalAlignment="Center" />
+                    <TextBlock Classes="dim" Text="surface" VerticalAlignment="Center" />
+                </StackPanel>
+            </DockPanel>
+            <c:TerrainPreview Name="SurfacePreview" Height="300"
+                              Set="{Binding PreviewSet}" Terrain="{Binding PreviewTerrain}" BackgroundTerrain="{Binding PreviewBackground}"
+                              Assets="{Binding Session.Assets}" Revision="{Binding PreviewRevision}" />
+
+            <!-- layers, top first -->
+            <DockPanel Margin="0,4,0,0">
+                <Button DockPanel.Dock="Right" Name="AddLayerButton" Classes="ghost" Padding="8,4" ToolTip.Tip="Add a layer">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Data="{StaticResource I.Plus}" />
+                        <TextBlock Text="Add Layer" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedRight">
+                            <MenuItem Header="Body: fills the inside" Command="{Binding AddLayerCommand}" CommandParameter="Body" />
+                            <MenuItem Header="Edge: a band just inside the edge" Command="{Binding AddLayerCommand}" CommandParameter="Edge" />
+                            <MenuItem Header="Beach: a band just outside the edge" Command="{Binding AddLayerCommand}" CommandParameter="Beach" />
+                            <MenuItem Header="Moving: drifts across the inside" Command="{Binding AddLayerCommand}" CommandParameter="Moving" />
+                            <MenuItem Header="Scattered: copies strewn about" Command="{Binding AddLayerCommand}" CommandParameter="Scattered" />
+                        </MenuFlyout>
+                    </Button.Flyout>
+                </Button>
+                <TextBlock Classes="caption" Text="LAYERS" VerticalAlignment="Center" />
+            </DockPanel>
+            <TextBlock Classes="dim" TextWrapping="Wrap" IsVisible="{Binding !HasLayers}"
+                       Text="No layers yet. Add one, then Draw it: you draw every layer yourself in the pixel editor, still or animated. The layer's settings decide where on the terrain it shows and how." />
+            <ItemsControl Name="LayerList" ItemsSource="{Binding Layers}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:SurfaceLayerViewModel">
+                        <Button Classes="ghost tree-item" Classes.selected="{Binding IsSelected}" Command="{Binding SelectCommand}" Padding="6,4" Margin="0,0,0,2">
+                            <DockPanel>
+                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Classes="ghost" Padding="8,3" Command="{Binding DrawCommand}" ToolTip.Tip="Draw it in the pixel editor (a blank image is made if it has none)">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <c:Icon Data="{StaticResource I.Pencil}" />
+                                            <TextBlock Text="Draw" FontSize="12" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Classes="ghost" Command="{Binding MoveCommand}" CommandParameter="up" ToolTip.Tip="Up: drawn over more layers">
+                                        <c:Icon Data="{StaticResource I.ArrowUp}" />
+                                    </Button>
+                                    <Button Classes="ghost" Command="{Binding MoveCommand}" CommandParameter="down" ToolTip.Tip="Down: drawn under more layers">
+                                        <c:Icon Data="{StaticResource I.ArrowDown}" />
+                                    </Button>
+                                    <Button Classes="ghost" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove the layer (its image stays)">
+                                        <c:Icon Data="{StaticResource I.Close}" />
+                                    </Button>
+                                </StackPanel>
+                                <Button DockPanel.Dock="Left" Classes="ghost" Command="{Binding ToggleVisibleCommand}" ToolTip.Tip="Show or hide the layer" VerticalAlignment="Center">
+                                    <Panel>
+                                        <c:Icon Data="{StaticResource I.Eye}" IsVisible="{Binding Visible}" />
+                                        <c:Icon Data="{StaticResource I.EyeOff}" IsVisible="{Binding !Visible}" />
+                                    </Panel>
+                                </Button>
+                                <Panel DockPanel.Dock="Left" Width="40" Height="40" Margin="6,0,10,0">
+                                    <Border Background="{StaticResource Panel}" CornerRadius="4" />
+                                    <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" Margin="3" />
+                                    <Border Classes="anim-badge" IsVisible="{Binding IsAnimated}">
+                                        <c:Icon Data="{StaticResource I.Play}" Filled="True" Width="7" Height="7" Foreground="White" />
+                                    </Border>
+                                </Panel>
+                                <StackPanel VerticalAlignment="Center" Spacing="2">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                    <TextBlock Classes="dim" FontSize="12" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="faint" FontSize="12" TextWrapping="Wrap"
+                       Text="Layers are drawn bottom to top (the list shows the top one first). Where a layer shows is a distance from the terrain's edge: 0 is the edge, inside counts up, outside down, so a band of 0 to 2 hugs the edge on the inside and -3 to -1 lies on the land just outside." />
+
+            <!-- who uses it -->
+            <TextBlock Classes="caption" Text="USED BY" Margin="0,8,0,0" />
+            <TextBlock Classes="dim" Text="{Binding UsedByText}" TextWrapping="Wrap" />
+            <ItemsControl ItemsSource="{Binding UsedBy}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2">
+                            <c:Icon Data="{StaticResource I.Terrain}" />
+                            <TextBlock Text="{Binding}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

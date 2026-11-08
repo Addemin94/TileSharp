@@ -1,0 +1,50 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TileSharp.ViewModels"
+             xmlns:c="using:TileSharp.Controls"
+             x:Class="TileSharp.Views.WorldView"
+             x:DataType="vm:WorldTabViewModel">
+    <Grid ColumnDefinitions="*,250">
+        <c:WorldCanvas Name="Canvas" Items="{Binding Maps}" Selected="{Binding Selected}" Revision="{Binding Revision}" />
+        <Border Grid.Column="0" Classes="float hint" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12" Padding="10,5">
+            <TextBlock Classes="dim" FontSize="12" Text="Drag maps into place (they snap to cells, Alt: freely) · double-click opens one · middle drag pans · Home fits" />
+        </Border>
+        <DockPanel Grid.Column="1" Background="{StaticResource Panel}">
+            <StackPanel DockPanel.Dock="Top" Margin="12" Spacing="8">
+                <TextBlock Classes="caption" Text="SELECTED MAP" />
+                <TextBlock Classes="dim" FontSize="12" Text="Click a map on the left." IsVisible="{Binding !HasSelected}" />
+                <StackPanel Spacing="6" IsVisible="{Binding HasSelected}">
+                    <TextBlock Text="{Binding Selected.Name, FallbackValue=''}" FontWeight="SemiBold" />
+                    <TextBlock Classes="dim" FontSize="12" Text="{Binding SelectedText}" />
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Button Classes="ghost" Content="Open" Command="{Binding OpenSelectedCommand}" Padding="8,3" />
+                        <Button Classes="ghost" Content="Take out" Command="{Binding RemoveSelectedCommand}" Padding="8,3" ToolTip.Tip="Out of the world (the map itself stays)" />
+                    </StackPanel>
+                </StackPanel>
+                <Button Classes="ghost" Command="{Binding ExportTiledCommand}" Padding="8,4" HorizontalAlignment="Left" Margin="0,8,0,0"
+                        ToolTip.Tip="A Tiled .world file next to the maps' Tiled exports (the export profile's Tiled step)">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Data="{StaticResource I.Export}" />
+                        <TextBlock Text="Export Tiled world" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+            <TextBlock DockPanel.Dock="Top" Classes="caption" Text="ADD MAPS" Margin="12,8,12,4" />
+            <TextBlock DockPanel.Dock="Top" Classes="faint" FontSize="12" Margin="12,0" Text="Every map of the project is in it." IsVisible="{Binding !HasCandidates}" TextWrapping="Wrap" />
+            <ScrollViewer>
+                <ItemsControl ItemsSource="{Binding Candidates}" Margin="4,0">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:WorldCandidate">
+                            <Button Classes="ghost tree-item" Command="{Binding AddCommand}" HorizontalAlignment="Stretch" ToolTip.Tip="Add it to the right of the others">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <c:Icon Data="{StaticResource I.Plus}" />
+                                    <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

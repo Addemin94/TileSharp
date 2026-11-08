@@ -1,0 +1,406 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TileSharp.ViewModels"
+             xmlns:c="using:TileSharp.Controls"
+             xmlns:model="using:TileSharp.Core.Model"
+             x:Class="TileSharp.Views.GeneratorView"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Resources>
+        <!-- a terrain with its swatch -->
+        <DataTemplate x:Key="TerrainItem" DataType="vm:TerrainChoice">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <Border Width="12" Height="12" CornerRadius="2" Background="{Binding Swatch}" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding Name}" />
+            </StackPanel>
+        </DataTemplate>
+        <DataTemplate x:Key="SpriteItem" DataType="vm:SpriteChoice">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <Image Source="{Binding Thumbnail}" Width="16" Height="16" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" />
+                <TextBlock Text="{Binding Name}" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <UserControl.DataTemplates>
+        <!-- ===================== rule cards ===================== -->
+        <DataTemplate DataType="vm:StructureRuleItem">
+            <StackPanel Spacing="0">
+                <c:Field Header="Structure">
+                    <ComboBox ItemsSource="{Binding Structures}" SelectedItem="{Binding Structure}" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="vm:StructureChoice">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Image Source="{Binding Thumbnail}" Width="16" Height="16" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" />
+                                    <TextBlock Text="{Binding Name}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </c:Field>
+                <c:Field Header="How many">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Count}" MinWidth="26" TextAlignment="Right" VerticalAlignment="Center" />
+                        <Slider Minimum="1" Maximum="40" Value="{Binding Count}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                    </DockPanel>
+                </c:Field>
+                <c:Field Header="On">
+                    <ComboBox ItemsSource="{Binding Terrains}" SelectedItem="{Binding Terrain}" ItemTemplate="{StaticResource TerrainItem}" HorizontalAlignment="Stretch" />
+                </c:Field>
+                <c:Field Header="Spacing">
+                    <DockPanel ToolTip.Tip="Empty cells between structures">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Spacing}" MinWidth="26" TextAlignment="Right" VerticalAlignment="Center" />
+                        <Slider Minimum="0" Maximum="20" Value="{Binding Spacing}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                    </DockPanel>
+                </c:Field>
+                <c:Field Header="Where">
+                    <DockPanel>
+                        <TextBox DockPanel.Dock="Right" Text="{Binding Distance, UpdateSourceTrigger=LostFocus}" Width="54" InnerRightContent="cells" Margin="6,0,0,0" ToolTip.Tip="How near / how far" />
+                        <ComboBox ItemsSource="{Binding WhereChoices}" SelectedItem="{Binding Where}" HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate DataType="vm:WhereChoice">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </DockPanel>
+                </c:Field>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:RoadRuleItem">
+            <StackPanel Spacing="0">
+                <c:Field Header="Paint with">
+                    <ComboBox ItemsSource="{Binding RoadTerrains}" SelectedItem="{Binding Terrain}" ItemTemplate="{StaticResource TerrainItem}" HorizontalAlignment="Stretch" />
+                </c:Field>
+                <c:Field Header="Width">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Width}" MinWidth="26" TextAlignment="Right" VerticalAlignment="Center" />
+                        <Slider Minimum="1" Maximum="4" Value="{Binding Width}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                    </DockPanel>
+                </c:Field>
+                <c:Field Header="Across map">
+                    <DockPanel ToolTip.Tip="Roads that run right across the map: 0, one (east to west) or two (a crossroads)">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding ThroughRoads}" MinWidth="26" TextAlignment="Right" VerticalAlignment="Center" />
+                        <Slider Minimum="0" Maximum="2" Value="{Binding ThroughRoads}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                    </DockPanel>
+                </c:Field>
+                <c:Field Header="Wander">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Wiggle}" MinWidth="26" TextAlignment="Right" VerticalAlignment="Center" />
+                        <Slider Minimum="0" Maximum="200" Value="{Binding Wiggle}" IsSnapToTickEnabled="True" TickFrequency="5" />
+                    </DockPanel>
+                </c:Field>
+                <CheckBox IsChecked="{Binding ConnectStructures}" Content="Lead to every structure's door" Margin="0,4,0,0" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:SpriteRuleItem">
+            <StackPanel Spacing="0">
+                <c:Field Header="Sprite">
+                    <ComboBox ItemsSource="{Binding Sprites}" SelectedItem="{Binding Sprite}" ItemTemplate="{StaticResource SpriteItem}" HorizontalAlignment="Stretch" />
+                </c:Field>
+                <c:Field Header="Mixed with">
+                    <ComboBox ItemsSource="{Binding MixChoices}" SelectedItem="{Binding MixWith}" ItemTemplate="{StaticResource SpriteItem}" HorizontalAlignment="Stretch" />
+                </c:Field>
+                <c:Field Header="On">
+                    <ComboBox ItemsSource="{Binding Terrains}" SelectedItem="{Binding Terrain}" ItemTemplate="{StaticResource TerrainItem}" HorizontalAlignment="Stretch" />
+                </c:Field>
+                <c:Field Header="Density">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Density}" MinWidth="26" TextAlignment="Right" VerticalAlignment="Center" />
+                        <Slider Minimum="1" Maximum="100" Value="{Binding Density}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                    </DockPanel>
+                </c:Field>
+                <c:Field Header="Spacing">
+                    <DockPanel ToolTip.Tip="Minimum distance between sprites, in pixels">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Spacing}" MinWidth="26" TextAlignment="Right" VerticalAlignment="Center" />
+                        <Slider Minimum="4" Maximum="64" Value="{Binding Spacing}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                    </DockPanel>
+                </c:Field>
+                <c:Field Header="Clumping">
+                    <DockPanel ToolTip.Tip="0: spread evenly. Higher gathers them into groves and fields">
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Clumping}" MinWidth="26" TextAlignment="Right" VerticalAlignment="Center" />
+                        <Slider Minimum="0" Maximum="100" Value="{Binding Clumping}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                    </DockPanel>
+                </c:Field>
+                <c:Field Header="Where">
+                    <DockPanel>
+                        <TextBox DockPanel.Dock="Right" Text="{Binding Distance, UpdateSourceTrigger=LostFocus}" Width="54" InnerRightContent="cells" Margin="6,0,0,0" ToolTip.Tip="How near / how far" />
+                        <ComboBox ItemsSource="{Binding WhereChoices}" SelectedItem="{Binding Where}" HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate DataType="vm:WhereChoice">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </DockPanel>
+                </c:Field>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:DetailRuleItem">
+            <StackPanel Spacing="4">
+                <c:Field Header="Tileset">
+                    <ComboBox ItemsSource="{Binding Tilesets}" SelectedItem="{Binding Tileset}" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="model:Tileset">
+                                <TextBlock Text="{Binding Name}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </c:Field>
+                <TextBlock Classes="dim" FontSize="12" Text="Drag over the variations to use (picked at random):" />
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" MaxHeight="150">
+                    <c:TilesetView Source="{Binding TilesetBitmap}" Tileset="{Binding Tileset}" Selection="{Binding Selection}" Scale="1" HorizontalAlignment="Left" />
+                </ScrollViewer>
+                <c:Field Header="On">
+                    <ComboBox ItemsSource="{Binding Terrains}" SelectedItem="{Binding Terrain}" ItemTemplate="{StaticResource TerrainItem}" HorizontalAlignment="Stretch" />
+                </c:Field>
+                <c:Field Header="Density">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Density}" MinWidth="26" TextAlignment="Right" VerticalAlignment="Center" />
+                        <Slider Minimum="1" Maximum="100" Value="{Binding Density}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                    </DockPanel>
+                </c:Field>
+                <c:Field Header="Where">
+                    <DockPanel>
+                        <TextBox DockPanel.Dock="Right" Text="{Binding Distance, UpdateSourceTrigger=LostFocus}" Width="54" InnerRightContent="cells" Margin="6,0,0,0" />
+                        <ComboBox ItemsSource="{Binding WhereChoices}" SelectedItem="{Binding Where}" HorizontalAlignment="Stretch">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate DataType="vm:WhereChoice">
+                                    <TextBlock Text="{Binding Name}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </DockPanel>
+                </c:Field>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <DockPanel>
+        <!-- ============================ settings and rules ============================ -->
+        <Border Name="SidePanel" DockPanel.Dock="Right" Width="360" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+            <DockPanel DataContext="{Binding ActiveGenerator}" x:DataType="vm:GeneratorTabViewModel">
+                <Border DockPanel.Dock="Bottom" Padding="14,10" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="dim" FontSize="12" TextTrimming="CharacterEllipsis">
+                            <Run Text="Writes" />
+                            <Run Text="{Binding PathPreview}" Foreground="{StaticResource Text}" />
+                        </TextBlock>
+                        <Button Classes="primary" Command="{Binding CreateCommand}" IsEnabled="{Binding IsValid}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="10,6">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <c:Icon Data="{StaticResource I.Generate}" Foreground="White" />
+                                <TextBlock Text="Create map" Foreground="White" />
+                            </StackPanel>
+                        </Button>
+                    </StackPanel>
+                </Border>
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="14,12" Spacing="8">
+                        <!-- map -->
+                        <TextBlock Classes="caption" Text="MAP" />
+                        <StackPanel Spacing="0">
+                            <c:Field Header="Name">
+                                <TextBox Text="{Binding Name}" />
+                            </c:Field>
+                            <c:Field Header="Size">
+                                <Grid ColumnDefinitions="*,Auto,*,Auto" ColumnSpacing="6">
+                                    <TextBox Text="{Binding Width, UpdateSourceTrigger=LostFocus}" />
+                                    <TextBlock Grid.Column="1" Classes="dim" Text="×" VerticalAlignment="Center" />
+                                    <TextBox Grid.Column="2" Text="{Binding Height, UpdateSourceTrigger=LostFocus}" />
+                                    <ComboBox Grid.Column="3" ItemsSource="{Binding SizeUnits}" SelectedItem="{Binding SizeUnit}" MinWidth="72"
+                                              ToolTip.Tip="Type the size in cells, or in pixels (e.g. 2560 × 1440 px)" />
+                                </Grid>
+                            </c:Field>
+                            <TextBlock Classes="dim" FontSize="12" Text="{Binding SizeText}" Margin="92,0,0,4" TextWrapping="Wrap" />
+                            <c:Field Header="Cell size">
+                                <TextBox Text="{Binding TileSize, UpdateSourceTrigger=LostFocus}" InnerRightContent="px" />
+                            </c:Field>
+                            <c:Field Header="Wrap">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <ToggleButton Classes="ghost" IsChecked="{Binding WrapX}" Padding="6,4" ToolTip.Tip="Left and right edges join seamlessly">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <c:Icon Data="{StaticResource I.WrapX}" />
+                                            <TextBlock Text="X" />
+                                        </StackPanel>
+                                    </ToggleButton>
+                                    <ToggleButton Classes="ghost" IsChecked="{Binding WrapY}" Padding="6,4" ToolTip.Tip="Top and bottom edges join seamlessly">
+                                        <StackPanel Orientation="Horizontal" Spacing="4">
+                                            <c:Icon Data="{StaticResource I.WrapY}" />
+                                            <TextBlock Text="Y" />
+                                        </StackPanel>
+                                    </ToggleButton>
+                                </StackPanel>
+                            </c:Field>
+                        </StackPanel>
+
+                        <!-- terrain -->
+                        <TextBlock Classes="caption" Text="TERRAIN" Margin="0,8,0,0" />
+                        <StackPanel Spacing="0">
+                            <c:Field Header="Terrain set">
+                                <ComboBox ItemsSource="{Binding TerrainSets}" SelectedItem="{Binding TerrainSet}" HorizontalAlignment="Stretch">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate DataType="model:TerrainSet">
+                                            <TextBlock Text="{Binding Name}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </c:Field>
+                            <c:Field Header="Seed">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="ghost" Command="{Binding RandomizeSeedCommand}" ToolTip.Tip="Another random map" Margin="4,0,0,0">
+                                        <c:Icon Data="{StaticResource I.Dice}" />
+                                    </Button>
+                                    <TextBox Text="{Binding Seed, UpdateSourceTrigger=LostFocus}" />
+                                </DockPanel>
+                            </c:Field>
+                            <c:Field Header="Shape">
+                                <ComboBox ItemsSource="{Binding Shapes}" SelectedItem="{Binding Shape}" HorizontalAlignment="Stretch" />
+                            </c:Field>
+                            <c:Field Header="Feature size">
+                                <DockPanel ToolTip.Tip="How big hills, lakes and coastlines are, in cells">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding FeatureSize}" MinWidth="26" TextAlignment="Right" VerticalAlignment="Center" />
+                                    <Slider Minimum="4" Maximum="96" Value="{Binding FeatureSize}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                                </DockPanel>
+                            </c:Field>
+                            <c:Field Header="Detail">
+                                <DockPanel ToolTip.Tip="More layers of noise: wigglier coastlines">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Detail}" MinWidth="26" TextAlignment="Right" VerticalAlignment="Center" />
+                                    <Slider Minimum="1" Maximum="7" Value="{Binding Detail}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                                </DockPanel>
+                            </c:Field>
+                            <c:Field Header="Roughness">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Roughness}" MinWidth="26" TextAlignment="Right" VerticalAlignment="Center" />
+                                    <Slider Minimum="20" Maximum="80" Value="{Binding Roughness}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                                </DockPanel>
+                            </c:Field>
+                            <c:Field Header="Smoothing">
+                                <DockPanel ToolTip.Tip="Passes that tidy up single stray corners">
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Smoothing}" MinWidth="26" TextAlignment="Right" VerticalAlignment="Center" />
+                                    <Slider Minimum="0" Maximum="4" Value="{Binding Smoothing}" IsSnapToTickEnabled="True" TickFrequency="1" />
+                                </DockPanel>
+                            </c:Field>
+                        </StackPanel>
+                        <DockPanel Margin="0,4,0,0">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ghost" Command="{Binding AddBandCommand}" ToolTip.Tip="Add a band">
+                                    <c:Icon Data="{StaticResource I.Plus}" />
+                                </Button>
+                                <Button Classes="ghost" Command="{Binding ResetBandsCommand}" ToolTip.Tip="Back to the defaults for this terrain set">
+                                    <c:Icon Data="{StaticResource I.Undo}" />
+                                </Button>
+                            </StackPanel>
+                            <TextBlock Classes="dim" FontSize="12" Text="Bands, lowest first: how much each covers" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Bands}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:BandItem">
+                                    <Grid ColumnDefinitions="120,*,40,Auto" ColumnSpacing="6" Margin="0,2">
+                                        <ComboBox ItemsSource="{Binding Terrains}" SelectedItem="{Binding Terrain}" ItemTemplate="{StaticResource TerrainItem}" HorizontalAlignment="Stretch" />
+                                        <Slider Grid.Column="1" Minimum="0" Maximum="100" Value="{Binding Coverage}" IsSnapToTickEnabled="True" TickFrequency="1" VerticalAlignment="Center" Margin="0,-6" />
+                                        <TextBlock Grid.Column="2" Text="{Binding CoverageText}" VerticalAlignment="Center" TextAlignment="Right" />
+                                        <StackPanel Grid.Column="3" Orientation="Horizontal">
+                                            <Button Classes="ghost" Command="{Binding MoveCommand}" CommandParameter="up" ToolTip.Tip="Lower (earlier)" Padding="2">
+                                                <c:Icon Data="{StaticResource I.ArrowUp}" Width="12" Height="12" />
+                                            </Button>
+                                            <Button Classes="ghost" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove" Padding="2">
+                                                <c:Icon Data="{StaticResource I.Close}" Width="12" Height="12" />
+                                            </Button>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <!-- rules -->
+                        <DockPanel Margin="0,10,0,0">
+                            <Button DockPanel.Dock="Right" Classes="ghost" ToolTip.Tip="Add a rule">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <c:Icon Data="{StaticResource I.Plus}" />
+                                    <TextBlock Text="Add rule" />
+                                </StackPanel>
+                                <Button.Flyout>
+                                    <MenuFlyout>
+                                        <MenuItem Header="Structures — place houses, ruins…" Command="{Binding AddRuleCommand}" CommandParameter="structures" />
+                                        <MenuItem Header="Roads — connect the structures, cross the map" Command="{Binding AddRuleCommand}" CommandParameter="roads" />
+                                        <MenuItem Header="Sprites — trees, rocks, props…" Command="{Binding AddRuleCommand}" CommandParameter="sprites" />
+                                        <MenuItem Header="Detail tiles — flowers, grass tufts…" Command="{Binding AddRuleCommand}" CommandParameter="details" />
+                                        <Separator />
+                                        <MenuItem Header="Reset to suggested rules" Command="{Binding DefaultRulesCommand}" />
+                                    </MenuFlyout>
+                                </Button.Flyout>
+                            </Button>
+                            <TextBlock Classes="caption" Text="RULES · RUN TOP TO BOTTOM" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Classes="dim" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding !HasRules}"
+                                   Text="No rules: just terrain. Add structures, roads that connect them, and sprites or detail tiles that keep near or away from them." />
+                        <ItemsControl ItemsSource="{Binding Rules}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:RuleItem">
+                                    <Border Background="{StaticResource Bg}" CornerRadius="6" Padding="10,6,10,8" Margin="0,0,0,8" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                                        <StackPanel Spacing="4">
+                                            <DockPanel>
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                                    <Button Classes="ghost" Command="{Binding MoveCommand}" CommandParameter="up" ToolTip.Tip="Earlier" Padding="3">
+                                                        <c:Icon Data="{StaticResource I.ArrowUp}" Width="14" Height="14" />
+                                                    </Button>
+                                                    <Button Classes="ghost" Command="{Binding MoveCommand}" CommandParameter="down" ToolTip.Tip="Later" Padding="3">
+                                                        <c:Icon Data="{StaticResource I.ArrowDown}" Width="14" Height="14" />
+                                                    </Button>
+                                                    <Button Classes="ghost" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove rule" Padding="3">
+                                                        <c:Icon Data="{StaticResource I.Trash}" Width="14" Height="14" />
+                                                    </Button>
+                                                </StackPanel>
+                                                <CheckBox IsChecked="{Binding Enabled}" ToolTip.Tip="On / off">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <c:Icon Data="{Binding Icon}" />
+                                                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                                                    </StackPanel>
+                                                </CheckBox>
+                                            </DockPanel>
+                                            <ContentControl Content="{Binding}" IsEnabled="{Binding Enabled}" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <c:PanelResizer DockPanel.Dock="Right" Target="{Binding #SidePanel}" Key="generator" MinSize="300" />
+
+        <!-- ============================ preview ============================ -->
+        <Panel Background="{StaticResource Bg}" DataContext="{Binding ActiveGenerator}" x:DataType="vm:GeneratorTabViewModel">
+            <c:GeneratorPreview Name="Preview" Source="{Binding}" />
+            <!-- zoom controls -->
+            <Border Classes="float" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="12" Padding="4">
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button Classes="ghost" Click="OnZoomOut" ToolTip.Tip="Zoom out (−)">
+                        <c:Icon Data="{StaticResource I.Minus}" />
+                    </Button>
+                    <TextBlock Name="ZoomText" Text="100%" MinWidth="52" TextAlignment="Center" VerticalAlignment="Center" FontSize="12" />
+                    <Button Classes="ghost" Click="OnZoomIn" ToolTip.Tip="Zoom in (+)">
+                        <c:Icon Data="{StaticResource I.Plus}" />
+                    </Button>
+                    <Button Classes="ghost" Click="OnActualSize" ToolTip.Tip="Actual size (100%)" Padding="6,4">
+                        <TextBlock Text="1:1" FontSize="12" />
+                    </Button>
+                    <Button Classes="ghost" Click="OnFit" ToolTip.Tip="Fit the whole map (Home, or double-click)">
+                        <c:Icon Data="{StaticResource I.Fit}" />
+                    </Button>
+                </StackPanel>
+            </Border>
+            <Border Classes="float hint" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Margin="12" Padding="10,5">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Left" Classes="dim" FontSize="12" Text="Generating…  " IsVisible="{Binding IsBusy}" />
+                    <TextBlock DockPanel.Dock="Right" Classes="dim" FontSize="12" Text="{Binding HoverText}" Margin="12,0,0,0" />
+                    <TextBlock Classes="dim" FontSize="12" Text="{Binding PreviewText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PreviewText}" />
+                </DockPanel>
+            </Border>
+        </Panel>
+    </DockPanel>
+</UserControl>

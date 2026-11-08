@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Editor logic with no UI dependencies: map model, terrain rendering, editing, file formats. -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <IsTrimmable>true</IsTrimmable>
+        <!-- the renderer's pixel loops are hot: optimize them in Debug builds too -->
+        <Optimize>true</Optimize>
+    </PropertyGroup>
+</Project>

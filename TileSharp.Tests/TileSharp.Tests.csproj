@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <IsPackable>false</IsPackable>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="Microsoft.NET.Test.Sdk" />
+        <PackageReference Include="xunit" />
+        <PackageReference Include="xunit.runner.visualstudio" />
+        <PackageReference Include="coverlet.collector" />
+        <PackageReference Include="Avalonia.Headless.XUnit" />
+        <PackageReference Include="Avalonia.Skia" />
+        <PackageReference Include="Avalonia.Themes.Fluent" />
+    </ItemGroup>
+    <ItemGroup>
+        <Using Include="Xunit" />
+        <None Update="Fixtures\**\*.png" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\TileSharp.Core\TileSharp.Core.csproj" />
+        <ProjectReference Include="..\TileSharp\TileSharp.csproj" />
+        <!-- built first so the plugin tests can load it the way the editor does -->
+        <ProjectReference Include="..\samples\CollisionPlugin\CollisionPlugin.csproj" ReferenceOutputAssembly="false" />
+    </ItemGroup>
+</Project>

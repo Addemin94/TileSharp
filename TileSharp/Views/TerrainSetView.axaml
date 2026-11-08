@@ -1,0 +1,145 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TileSharp.ViewModels"
+             xmlns:c="using:TileSharp.Controls"
+             x:Class="TileSharp.Views.TerrainSetView"
+             x:DataType="vm:TerrainSetTabViewModel">
+    <Grid RowDefinitions="Auto,Auto,*,Auto,240" Background="{StaticResource Bg}">
+        <!-- terrains of the set: the selected one is the one whose tiles show -->
+        <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" Padding="12,6">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Left" Classes="caption" Text="TERRAINS" VerticalAlignment="Center" Margin="0,0,10,0" />
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Classes="ghost" Command="{Binding AddTerrainCommand}" ToolTip.Tip="Add a terrain">
+                        <c:Icon Data="{StaticResource I.Plus}" />
+                    </Button>
+                    <Button Classes="ghost" Command="{Binding RemoveTerrainCommand}" ToolTip.Tip="Remove the last terrain (maps store terrains by position)">
+                        <c:Icon Data="{StaticResource I.Minus}" />
+                    </Button>
+                </StackPanel>
+                <ListBox Name="TerrainList" Classes="chips" ItemsSource="{Binding Terrains}" SelectedItem="{Binding SelectedTerrain}" Background="Transparent">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="vm:TerrainEditViewModel">
+                            <StackPanel Orientation="Horizontal" Spacing="7">
+                                <Border Classes="swatch" Background="{Binding ColorSwatch}" />
+                                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- which pair: the selected terrain over another one, or over anything (its pieces) -->
+        <Border Grid.Row="1" Padding="16,10,16,4">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                    <TextBlock Classes="dim" Text="{Binding StaticCount}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Button Classes="ghost" Command="{Binding BakeCommand}" Padding="8,4" IsVisible="{Binding IsCornerSet}"
+                            ToolTip.Tip="Draw these automatic tiles into an image and use them as static tiles, to touch them up by hand">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <c:Icon Data="{StaticResource I.Image}" />
+                            <TextBlock Text="Bake to Image" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Classes="ghost" Command="{Binding ClearStaticCommand}" Padding="8,4" ToolTip.Tip="Every pattern shown goes back to automatic">
+                        <TextBlock Text="All Automatic" VerticalAlignment="Center" />
+                    </Button>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                    <Border Classes="swatch" Background="{Binding SelectedTerrain.ColorSwatch, FallbackValue=Transparent}" />
+                    <TextBlock Classes="h2" Text="{Binding UpperName}" VerticalAlignment="Center" />
+                    <TextBlock Classes="dim" Text="over" VerticalAlignment="Center" IsVisible="{Binding IsCornerSet}" />
+                    <ComboBox Name="OverCombo" ItemsSource="{Binding OverChoices}" SelectedItem="{Binding Over}" MinWidth="170" IsVisible="{Binding IsCornerSet}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate DataType="vm:OverChoice">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Border Width="12" Height="12" CornerRadius="2" Background="{Binding Swatch}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Name}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <!-- the 16 corner patterns, and the terrain in a little map -->
+        <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel Margin="16,4,16,12" Spacing="8">
+                <TextBlock Classes="faint" FontSize="12" Text="{Binding OverviewHint}" TextWrapping="Wrap" MaxWidth="900" HorizontalAlignment="Left" />
+                <Grid ColumnDefinitions="Auto,*">
+                    <ItemsControl Name="SlotGrid" ItemsSource="{Binding Slots}" Margin="0,0,20,12" VerticalAlignment="Top">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="{Binding $parent[UserControl].((vm:TerrainSetTabViewModel)DataContext).OverviewColumns}" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate DataType="vm:TileSlotViewModel">
+                                <Button Classes="ghost slot" Classes.selected="{Binding IsSelected}" Classes.static="{Binding IsStatic}"
+                                        Command="{Binding SelectCommand}" Margin="3" Padding="0"
+                                        Width="{Binding $parent[UserControl].((vm:TerrainSetTabViewModel)DataContext).SlotSize}"
+                                        Height="{Binding $parent[UserControl].((vm:TerrainSetTabViewModel)DataContext).SlotSize}"
+                                        IsEnabled="{Binding !IsEmpty}" ToolTip.Tip="{Binding Tip}">
+                                    <Panel>
+                                        <c:PixelTile Source="{Binding Picture}" Margin="9,9,9,19" />
+                                        <!-- the terrain on each corner, like Tiled's corner colours -->
+                                        <Border Classes="corner" Background="{Binding TopLeft}" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{Binding IsCorner}" />
+                                        <Border Classes="corner" Background="{Binding TopRight}" HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="{Binding IsCorner}" />
+                                        <Border Classes="corner" Background="{Binding BottomRight}" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsVisible="{Binding IsCorner}" />
+                                        <Border Classes="corner" Background="{Binding BottomLeft}" HorizontalAlignment="Left" VerticalAlignment="Bottom" IsVisible="{Binding IsCorner}" />
+                                        <TextBlock Classes="badge" Classes.static="{Binding IsStatic}" Text="{Binding Badge}"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,4" />
+                                    </Panel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Top" MaxWidth="720" HorizontalAlignment="Left">
+                        <TextBlock Classes="caption" Text="IN A MAP" />
+                        <c:TerrainPreview Name="SetPreview" Height="272"
+                                          Set="{Binding Set}" Terrain="{Binding Upper}" BackgroundTerrain="{Binding PreviewBackground}"
+                                          Assets="{Binding Session.Assets}" Revision="{Binding PreviewRevision}" />
+                        <TextBlock Classes="faint" FontSize="12" TextWrapping="Wrap"
+                                   Text="Drawn the way maps draw it, static tiles included." />
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+
+        <GridSplitter Grid.Row="3" Height="5" Background="{StaticResource Line}" ResizeDirection="Rows" />
+
+        <!-- images to take static tiles from -->
+        <DockPanel Grid.Row="4" Background="{StaticResource Panel}">
+            <Border DockPanel.Dock="Top" Padding="12,6" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <TextBlock Classes="caption" Text="TILES FROM" VerticalAlignment="Center" />
+                        <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding Source}" MinWidth="220" MaxWidth="360" />
+                        <Button Classes="ghost" Command="{Binding BrowseSourceCommand}" ToolTip.Tip="Choose another image…">
+                            <c:Icon Data="{StaticResource I.Folder}" />
+                        </Button>
+                        <ToggleButton Classes="ghost" IsChecked="{Binding AddAsVariant}" Padding="8,4"
+                                      ToolTip.Tip="Picked tiles are added as variants (one is picked per cell) instead of replacing the pattern's tiles. Ctrl+click does it once.">
+                            <TextBlock Text="Add as variant" VerticalAlignment="Center" />
+                        </ToggleButton>
+                    </StackPanel>
+                    <TextBlock Classes="faint" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis"
+                               Text="{Binding PickHint}" />
+                </DockPanel>
+            </Border>
+            <TextBlock Classes="dim" Margin="16" IsVisible="{Binding !HasSource}" TextWrapping="Wrap"
+                       Text="No images yet: add a tileset, bake the automatic tiles, or choose any image with the folder button." />
+            <ScrollViewer HorizontalScrollBarVisibility="Auto" IsVisible="{Binding HasSource}">
+                <c:TilesetView Name="SourceView" Source="{Binding SourceBitmap}" Tileset="{Binding SourceTileset}"
+                               Selection="{Binding SourceSelection}" Scale="2" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12" />
+            </ScrollViewer>
+        </DockPanel>
+    </Grid>
+</UserControl>

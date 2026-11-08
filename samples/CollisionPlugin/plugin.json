@@ -1,0 +1,9 @@
+{
+  "id": "sample.collision",
+  "name": "Collision (sample)",
+  "version": "1.0.0",
+  "author": "TileSharp",
+  "description": "Sample plugin: a collision layer with its own brush, CSV export/import, an Arena template, menu commands and a Map Stats window.",
+  "assembly": "CollisionPlugin.dll",
+  "api": 1
+}

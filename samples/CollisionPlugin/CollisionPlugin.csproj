@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!--
+      A sample TileSharp plugin. Build it, then copy bin/<config>/net10.0 (plugin.json + CollisionPlugin.dll)
+      into the TileSharp plugins folder or a project's plugins/ folder.
+      The editor's own assemblies are referenced but not copied: the editor provides them at run time.
+    -->
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <RootNamespace>TileSharp.Samples.Collision</RootNamespace>
+        <EnableDynamicLoading>true</EnableDynamicLoading>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\..\TileSharp.Core\TileSharp.Core.csproj" Private="false" ExcludeAssets="runtime" />
+        <ProjectReference Include="..\..\TileSharp\TileSharp.csproj" Private="false" ExcludeAssets="runtime" />
+    </ItemGroup>
+    <ItemGroup>
+        <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+</Project>

@@ -1,0 +1,18 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="TileSharp.App"
+             RequestedThemeVariant="Dark">
+    <Application.Styles>
+        <FluentTheme DensityStyle="Compact">
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Dark" Accent="#3574F0" RegionColor="#2B2D30" ErrorText="#DB5C5C"
+                                       BaseHigh="#DFE1E5" BaseMediumHigh="#C9CCD1" BaseMedium="#9DA0A8" BaseMediumLow="#6F737A" BaseLow="#43454A"
+                                       AltHigh="#1E1F22" AltMediumHigh="#1E1F22" AltMedium="#2B2D30" AltMediumLow="#2B2D30" AltLow="#2B2D30"
+                                       ChromeLow="#2B2D30" ChromeMediumLow="#2B2D30" ChromeMedium="#393B40" ChromeHigh="#4E5157"
+                                       ListLow="#393B40" ListMedium="#43454A" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
+        <StyleInclude Source="avares://Avalonia.Controls.ColorPicker/Themes/Fluent/Fluent.xaml" />
+        <StyleInclude Source="avares://TileSharp/Themes/Studio.axaml" />
+    </Application.Styles>
+</Application>

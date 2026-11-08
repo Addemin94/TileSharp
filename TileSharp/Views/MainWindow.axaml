@@ -1,0 +1,12 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:TileSharp.ViewModels"
+        xmlns:views="using:TileSharp.Views"
+        x:Class="TileSharp.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Width="1560" Height="940" MinWidth="900" MinHeight="560"
+        Background="{StaticResource Bg}"
+        Title="{Binding Title}">
+    <views:MainView />
+</Window>

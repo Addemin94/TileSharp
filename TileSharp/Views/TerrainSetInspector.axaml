@@ -1,0 +1,116 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:TileSharp.ViewModels"
+             xmlns:c="using:TileSharp.Controls"
+             xmlns:v="using:TileSharp.Views"
+             x:Class="TileSharp.Views.TerrainSetInspector"
+             x:DataType="vm:TerrainSetTabViewModel">
+    <StackPanel>
+        <!-- the selected corner pattern: automatic or static tiles -->
+        <c:Section Header="Pattern" IsVisible="{Binding HasSlot}">
+            <StackPanel Spacing="6">
+                <TextBlock Text="{Binding SlotTitle}" TextWrapping="Wrap" FontWeight="SemiBold" />
+                <TextBlock Classes="dim" Text="{Binding SlotSource}" TextWrapping="Wrap" FontSize="12" />
+                <ItemsControl ItemsSource="{Binding SelectedTiles}" IsVisible="{Binding SlotIsStatic}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:StaticTileViewModel">
+                            <Border Background="{StaticResource Bg}" CornerRadius="5" Margin="0,0,6,6" Padding="4" ToolTip.Tip="{Binding Tip}">
+                                <StackPanel Spacing="2">
+                                    <Image Source="{Binding Picture}" Width="56" Height="56" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" />
+                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                        <Button Classes="ghost" Command="{Binding EditCommand}" ToolTip.Tip="Edit its image in the pixel editor">
+                                            <c:Icon Data="{StaticResource I.Pencil}" />
+                                        </Button>
+                                        <Button Classes="ghost" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove this tile">
+                                            <c:Icon Data="{StaticResource I.Close}" />
+                                        </Button>
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock Classes="faint" FontSize="12" TextWrapping="Wrap"
+                           Text="Click a tile in the browser below to use it here; Ctrl+click adds a variant. Several tiles are variants, one picked per cell." />
+                <Button Classes="ghost" Command="{Binding MakeAutomaticCommand}" IsVisible="{Binding SlotIsStatic}" HorizontalAlignment="Left" Padding="8,4">
+                    <TextBlock Text="Make Automatic" />
+                </Button>
+            </StackPanel>
+        </c:Section>
+
+        <!-- the selected terrain: how it looks and behaves -->
+        <c:Section Header="{Binding UpperName}" IsVisible="{Binding HasTerrain}">
+            <StackPanel DataContext="{Binding SelectedTerrain}" x:DataType="vm:TerrainEditViewModel" Spacing="2">
+                    <c:Field Header="Name">
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}" />
+                    </c:Field>
+                    <!-- its look: a surface (your own drawn layers), or its own settings -->
+                    <c:Field Header="Surface" ToolTip.Tip="Draw it with a surface: layers you draw yourself. Own look uses the settings below.">
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="2">
+                            <ComboBox Name="SurfaceCombo" ItemsSource="{Binding SurfaceChoices}" SelectedItem="{Binding SurfaceChoice}" HorizontalAlignment="Stretch">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate DataType="vm:SurfaceChoice">
+                                        <TextBlock Text="{Binding Name}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <Button Grid.Column="1" Classes="ghost" Command="{Binding EditSurfaceCommand}" IsVisible="{Binding HasSurface}" ToolTip.Tip="Edit the surface">
+                                <c:Icon Data="{StaticResource I.Pencil}" />
+                            </Button>
+                            <Button Grid.Column="2" Classes="ghost" Command="{Binding NewSurfaceCommand}" IsVisible="{Binding OwnLook}"
+                                    ToolTip.Tip="Make a new surface for this terrain and start drawing its layers">
+                                <c:Icon Data="{StaticResource I.Plus}" />
+                            </Button>
+                        </Grid>
+                    </c:Field>
+                    <TextBlock Classes="faint" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding HasSurface}" Margin="0,2,0,4"
+                               Text="{Binding SurfaceText}" />
+                    <v:TerrainLookEditor />
+
+                    <!-- behaviour -->
+                    <TextBlock Classes="caption" Text="BEHAVIOUR" Margin="0,12,0,2" />
+                    <CheckBox IsChecked="{Binding Solid}" Content="Blocks movement (collision)" />
+
+                    <!-- drawing order -->
+                    <TextBlock Classes="caption" Text="DRAWING ORDER" Margin="0,12,0,2" />
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Classes="ghost" Command="{Binding $parent[UserControl].((vm:TerrainSetTabViewModel)DataContext).MoveDrawOrderCommand}" CommandParameter="down"
+                                    ToolTip.Tip="Draw it earlier: under more terrains">
+                                <c:Icon Data="{StaticResource I.ArrowDown}" />
+                            </Button>
+                            <Button Classes="ghost" Command="{Binding $parent[UserControl].((vm:TerrainSetTabViewModel)DataContext).MoveDrawOrderCommand}" CommandParameter="up"
+                                    ToolTip.Tip="Draw it later: over more terrains">
+                                <c:Icon Data="{StaticResource I.ArrowUp}" />
+                            </Button>
+                        </StackPanel>
+                        <TextBlock Text="{Binding OrderText}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12" />
+                    </DockPanel>
+            </StackPanel>
+        </c:Section>
+
+        <!-- the set -->
+        <c:Section Header="Terrain set">
+            <StackPanel Spacing="2">
+                <c:Field Header="Name">
+                    <TextBox Text="{Binding SetName, UpdateSourceTrigger=LostFocus}" />
+                </c:Field>
+                <c:Field Header="Kind">
+                    <ComboBox ItemsSource="{x:Static vm:TerrainSetTabViewModel.Kinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch" />
+                </c:Field>
+                <TextBlock Classes="caption" TextWrapping="Wrap" Margin="92,0,0,6" Text="{Binding KindHint}" />
+                <c:Field Header="Tile size" ToolTip.Tip="Pixel size of static tiles as they're cut from images. Maps with another cell size scale them.">
+                    <TextBox Text="{Binding TileSize, UpdateSourceTrigger=LostFocus}" />
+                </c:Field>
+                <c:Field Header="File">
+                    <TextBlock Classes="dim" Text="{Binding SetFile}" TextWrapping="Wrap" />
+                </c:Field>
+            </StackPanel>
+        </c:Section>
+    </StackPanel>
+</UserControl>
