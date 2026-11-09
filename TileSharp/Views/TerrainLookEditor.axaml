@@ -40,22 +40,22 @@
                 <!-- an animated texture: frames side by side in the image -->
                 <c:Field Header="Frames" IsVisible="{Binding HasTexture}">
                     <StackPanel Spacing="4">
-                        <TextBlock Classes="dim" FontSize="12" Text="{Binding FramesText}" TextWrapping="Wrap" />
+                        <TextBlock Classes="dim small" Text="{Binding FramesText}" TextWrapping="Wrap" />
                         <StackPanel Orientation="Horizontal" Spacing="4">
-                            <Button Name="AnimateTextureButton" Classes="ghost" Padding="8,3" Command="{Binding AnimateTextureCommand}" IsVisible="{Binding CanAnimateTexture}"
+                            <Button Name="AnimateTextureButton" Classes="small" Command="{Binding AnimateTextureCommand}" IsVisible="{Binding CanAnimateTexture}"
                                     ToolTip.Tip="Make the texture an animation and draw its frames in the pixel editor">
                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                     <c:Icon Data="{StaticResource I.Play}" />
-                                    <TextBlock Text="Animate" FontSize="12" VerticalAlignment="Center" />
+                                    <TextBlock Classes="small" Text="Animate" VerticalAlignment="Center" />
                                 </StackPanel>
                             </Button>
-                            <Button Classes="ghost" Padding="8,3" Command="{Binding EditTextureCommand}" IsVisible="{Binding HasFrames}"
+                            <Button Classes="small" Command="{Binding EditTextureCommand}" IsVisible="{Binding HasFrames}"
                                     ToolTip.Tip="Draw, add and reorder frames in the pixel editor's timeline">
-                                <TextBlock Text="Edit Frames" FontSize="12" />
+                                <TextBlock Classes="small" Text="Edit Frames" />
                             </Button>
-                            <Button Classes="ghost" Padding="8,3" Command="{Binding StopAnimatingCommand}" IsVisible="{Binding HasFrames}"
+                            <Button Classes="small" Command="{Binding StopAnimatingCommand}" IsVisible="{Binding HasFrames}"
                                     ToolTip.Tip="Back to a still texture (the image stays as it is)">
-                                <TextBlock Text="Make Still" FontSize="12" />
+                                <TextBlock Classes="small" Text="Make Still" />
                             </Button>
                         </StackPanel>
                     </StackPanel>
@@ -105,9 +105,9 @@
 
             <!-- edges -->
             <DockPanel Margin="0,12,0,2">
-                <Button DockPanel.Dock="Right" Classes="ghost" Command="{Binding ResetEdgeCommand}" IsEnabled="{Binding !IsDefaultEdge}"
-                        ToolTip.Tip="Back to the original look" Padding="6,2">
-                    <TextBlock Text="Reset" FontSize="12" />
+                <Button DockPanel.Dock="Right" Classes="small" Command="{Binding ResetEdgeCommand}" IsEnabled="{Binding !IsDefaultEdge}"
+                        ToolTip.Tip="Back to the original look">
+                    <TextBlock Classes="small" Text="Reset" />
                 </Button>
                 <TextBlock Classes="caption" Text="EDGES" VerticalAlignment="Center" />
             </DockPanel>
@@ -115,15 +115,15 @@
                 <StackPanel Orientation="Horizontal" Spacing="2">
                     <Button Classes="ghost mode" Classes.on="{Binding IsOrganic}" Command="{Binding SetShapeCommand}" CommandParameter="Organic"
                             ToolTip.Tip="Rounded, broken up by noise">
-                        <TextBlock Text="Organic" FontSize="12" />
+                        <TextBlock Classes="small" Text="Organic" />
                     </Button>
                     <Button Classes="ghost mode" Classes.on="{Binding IsSmooth}" Command="{Binding SetShapeCommand}" CommandParameter="Smooth"
                             ToolTip.Tip="Clean, rounded transitions">
-                        <TextBlock Text="Smooth" FontSize="12" />
+                        <TextBlock Classes="small" Text="Smooth" />
                     </Button>
                     <Button Classes="ghost mode" Classes.on="{Binding IsBlocky}" Command="{Binding SetShapeCommand}" CommandParameter="Blocky"
                             ToolTip.Tip="Square quarters, like classic autotiles">
-                        <TextBlock Text="Blocky" FontSize="12" />
+                        <TextBlock Classes="small" Text="Blocky" />
                     </Button>
                 </StackPanel>
             </c:Field>

@@ -39,15 +39,15 @@
         <Border Grid.Row="1" Padding="16,10,16,4">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
-                    <TextBlock Classes="dim" Text="{Binding StaticCount}" FontSize="12" VerticalAlignment="Center" Margin="0,0,8,0" />
-                    <Button Classes="ghost" Command="{Binding BakeCommand}" Padding="8,4" IsVisible="{Binding IsCornerSet}"
+                    <TextBlock Classes="dim small" Text="{Binding StaticCount}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Button Classes="small" Command="{Binding BakeCommand}" IsVisible="{Binding IsCornerSet}"
                             ToolTip.Tip="Draw these automatic tiles into an image and use them as static tiles, to touch them up by hand">
                         <StackPanel Orientation="Horizontal" Spacing="6">
                             <c:Icon Data="{StaticResource I.Image}" />
                             <TextBlock Text="Bake to Image" VerticalAlignment="Center" />
                         </StackPanel>
                     </Button>
-                    <Button Classes="ghost" Command="{Binding ClearStaticCommand}" Padding="8,4" ToolTip.Tip="Every pattern shown goes back to automatic">
+                    <Button Classes="small" Command="{Binding ClearStaticCommand}" ToolTip.Tip="Every pattern shown goes back to automatic">
                         <TextBlock Text="All Automatic" VerticalAlignment="Center" />
                     </Button>
                 </StackPanel>
@@ -72,7 +72,7 @@
         <!-- the 16 corner patterns, and the terrain in a little map -->
         <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Disabled">
             <StackPanel Margin="16,4,16,12" Spacing="8">
-                <TextBlock Classes="faint" FontSize="12" Text="{Binding OverviewHint}" TextWrapping="Wrap" MaxWidth="900" HorizontalAlignment="Left" />
+                <TextBlock Classes="help" Text="{Binding OverviewHint}" MaxWidth="900" HorizontalAlignment="Left" />
                 <Grid ColumnDefinitions="Auto,*">
                     <ItemsControl Name="SlotGrid" ItemsSource="{Binding Slots}" Margin="0,0,20,12" VerticalAlignment="Top">
                         <ItemsControl.ItemsPanel>
@@ -106,7 +106,7 @@
                         <c:TerrainPreview Name="SetPreview" Height="272"
                                           Set="{Binding Set}" Terrain="{Binding Upper}" BackgroundTerrain="{Binding PreviewBackground}"
                                           Assets="{Binding Session.Assets}" Revision="{Binding PreviewRevision}" />
-                        <TextBlock Classes="faint" FontSize="12" TextWrapping="Wrap"
+                        <TextBlock Classes="help"
                                    Text="Drawn the way maps draw it, static tiles included." />
                     </StackPanel>
                 </Grid>
@@ -130,7 +130,7 @@
                             <TextBlock Text="Add as variant" VerticalAlignment="Center" />
                         </ToggleButton>
                     </StackPanel>
-                    <TextBlock Classes="faint" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis"
+                    <TextBlock Classes="faint small" VerticalAlignment="Center" Margin="12,0,0,0" TextTrimming="CharacterEllipsis"
                                Text="{Binding PickHint}" />
                 </DockPanel>
             </Border>

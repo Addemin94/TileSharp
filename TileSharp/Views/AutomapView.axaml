@@ -4,145 +4,152 @@
              xmlns:c="using:TileSharp.Controls"
              x:Class="TileSharp.Views.AutomapView"
              x:DataType="vm:AutomapTabViewModel">
-    <Grid ColumnDefinitions="260,*" Background="{StaticResource Bg}">
+    <DockPanel Background="{StaticResource Bg}">
         <!-- the rules, in the order they run -->
-        <DockPanel Background="{StaticResource Panel}">
-            <Border DockPanel.Dock="Top" Padding="12,8" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
-                <DockPanel>
-                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                        <Button Classes="ghost" Command="{Binding AddRuleCommand}" ToolTip.Tip="Add a rule">
-                            <c:Icon Data="{StaticResource I.Plus}" />
-                        </Button>
-                        <Button Classes="ghost" Command="{Binding MoveRuleCommand}" CommandParameter="up" ToolTip.Tip="Run earlier">
-                            <c:Icon Data="{StaticResource I.ArrowUp}" />
-                        </Button>
-                        <Button Classes="ghost" Command="{Binding MoveRuleCommand}" CommandParameter="down" ToolTip.Tip="Run later (over earlier rules)">
-                            <c:Icon Data="{StaticResource I.ArrowDown}" />
-                        </Button>
-                        <Button Classes="ghost" Command="{Binding DuplicateRuleCommand}" ToolTip.Tip="Duplicate">
-                            <c:Icon Data="{StaticResource I.Duplicate}" />
-                        </Button>
-                        <Button Classes="ghost" Command="{Binding RemoveRuleCommand}" ToolTip.Tip="Delete the rule">
-                            <c:Icon Data="{StaticResource I.Trash}" />
-                        </Button>
-                    </StackPanel>
-                    <TextBlock Classes="caption" Text="RULES" VerticalAlignment="Center" />
-                </DockPanel>
-            </Border>
-            <Button DockPanel.Dock="Bottom" Classes="primary" Margin="12" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                    Command="{Binding RunCommand}" ToolTip.Tip="Apply the rules to the current map (Ctrl+Shift+A). One undo step.">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <c:Icon Data="{StaticResource I.Play}" Filled="True" />
-                    <TextBlock>
-                        <Run Text="Run on" />
-                        <Run Text="{Binding MapName}" />
-                    </TextBlock>
-                </StackPanel>
-            </Button>
-            <ListBox ItemsSource="{Binding Rules}" SelectedItem="{Binding SelectedRule}" Background="Transparent">
-                <ListBox.ItemTemplate>
-                    <DataTemplate DataType="vm:AutoRuleViewModel">
-                        <DockPanel Opacity="{Binding RowOpacity}" Margin="0,3">
-                            <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Enabled}" ToolTip.Tip="On / off" VerticalAlignment="Center" />
-                            <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Classes="caption" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
-                            </StackPanel>
-                        </DockPanel>
-                    </DataTemplate>
-                </ListBox.ItemTemplate>
-            </ListBox>
-        </DockPanel>
+        <Border Name="RulesPanel" Classes="side-panel" DockPanel.Dock="Left" Width="260" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <Border Classes="panel-header divided">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Button Classes="ghost" Command="{Binding AddRuleCommand}" ToolTip.Tip="Add a rule">
+                                <c:Icon Data="{StaticResource I.Plus}" />
+                            </Button>
+                            <Button Classes="ghost" Command="{Binding MoveRuleCommand}" CommandParameter="up" ToolTip.Tip="Run earlier">
+                                <c:Icon Data="{StaticResource I.ArrowUp}" />
+                            </Button>
+                            <Button Classes="ghost" Command="{Binding MoveRuleCommand}" CommandParameter="down" ToolTip.Tip="Run later (over earlier rules)">
+                                <c:Icon Data="{StaticResource I.ArrowDown}" />
+                            </Button>
+                            <Button Classes="ghost" Command="{Binding DuplicateRuleCommand}" ToolTip.Tip="Duplicate">
+                                <c:Icon Data="{StaticResource I.Duplicate}" />
+                            </Button>
+                            <Button Classes="ghost" Command="{Binding RemoveRuleCommand}" ToolTip.Tip="Delete the rule">
+                                <c:Icon Data="{StaticResource I.Trash}" />
+                            </Button>
+                        </StackPanel>
+                        <TextBlock Classes="panel-title" Text="Rules" />
+                    </DockPanel>
+                </Border>
+                <Border Classes="panel-footer">
+                    <Button Classes="primary" Command="{Binding RunCommand}" ToolTip.Tip="Apply the rules to the current map (Ctrl+Shift+A). One undo step.">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <c:Icon Data="{StaticResource I.Play}" Filled="True" />
+                            <TextBlock>
+                                <Run Text="Run on" />
+                                <Run Text="{Binding MapName}" />
+                            </TextBlock>
+                        </StackPanel>
+                    </Button>
+                </Border>
+                <ListBox ItemsSource="{Binding Rules}" SelectedItem="{Binding SelectedRule}" Background="Transparent">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate DataType="vm:AutoRuleViewModel">
+                            <DockPanel Opacity="{Binding RowOpacity}" Margin="0,3">
+                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Enabled}" ToolTip.Tip="On / off" VerticalAlignment="Center" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="caption" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <c:PanelResizer DockPanel.Dock="Left" Target="{Binding #RulesPanel}" Key="automap" MinSize="200" />
 
         <!-- the selected rule -->
-        <TextBlock Grid.Column="1" Classes="dim" Margin="24" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" IsVisible="{Binding !HasRule}"
-                   Text="Automapping fills layers from what you painted: a shadow under every wall, a top on every cliff, flowers here and there on grass. Add a rule with +: say where it looks (When…) and what it places (Place…). The layers rules write to are filled afresh every run, so keep them for automapping." />
-        <ScrollViewer Grid.Column="1" IsVisible="{Binding HasRule}">
-            <StackPanel DataContext="{Binding SelectedRule}" x:DataType="vm:AutoRuleViewModel" Margin="24,16" Spacing="14" MaxWidth="820" HorizontalAlignment="Left">
-                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
-                    <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}" FontSize="16" />
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
-                        <TextBlock Classes="dim" Text="Chance" VerticalAlignment="Center" />
-                        <Slider Minimum="0" Maximum="100" Value="{Binding Chance}" Width="140" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,-8"
-                                ToolTip.Tip="How often it fires where it matches: below 100% scatters (the same cells every run)" />
-                        <TextBlock Text="{Binding Chance, StringFormat={}{0}%}" VerticalAlignment="Center" MinWidth="40" />
-                    </StackPanel>
-                </Grid>
-
-                <!-- when -->
-                <StackPanel Spacing="6">
-                    <DockPanel>
-                        <Button DockPanel.Dock="Right" Classes="ghost" Command="{Binding AddConditionCommand}" Padding="8,3">
-                            <StackPanel Orientation="Horizontal" Spacing="4">
-                                <c:Icon Data="{StaticResource I.Plus}" />
-                                <TextBlock Text="Condition" FontSize="12" />
-                            </StackPanel>
-                        </Button>
-                        <TextBlock Classes="caption" Text="WHEN ALL OF THESE HOLD FOR A CELL" VerticalAlignment="Center" />
-                    </DockPanel>
-                    <ItemsControl ItemsSource="{Binding Conditions}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="vm:AutoConditionViewModel">
-                                <Border Background="{StaticResource Panel}" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
-                                    <StackPanel Spacing="6">
-                                        <Grid ColumnDefinitions="Auto,130,Auto,*,Auto,150,Auto" ColumnSpacing="8">
-                                            <TextBlock Classes="dim" Text="the cell" VerticalAlignment="Center" />
-                                            <ComboBox Grid.Column="1" ItemsSource="{Binding Spots}" SelectedItem="{Binding Where}" HorizontalAlignment="Stretch" />
-                                            <TextBlock Grid.Column="2" Classes="dim" Text="on" VerticalAlignment="Center" />
-                                            <AutoCompleteBox Grid.Column="3" Text="{Binding Layer}" ItemsSource="{Binding LayerNames}" FilterMode="StartsWithOrdinal" MinimumPrefixLength="0" Watermark="layer" />
-                                            <TextBlock Grid.Column="4" />
-                                            <ComboBox Grid.Column="5" ItemsSource="{Binding Matches}" SelectedItem="{Binding Match}" HorizontalAlignment="Stretch" />
-                                            <Button Grid.Column="6" Classes="ghost" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove">
-                                                <c:Icon Data="{StaticResource I.Close}" />
-                                            </Button>
-                                        </Grid>
-                                        <DockPanel IsVisible="{Binding ShowsTiles}">
-                                            <Button DockPanel.Dock="Right" Classes="ghost" Content="Use palette's tiles" Command="{Binding UseTilesCommand}" Padding="8,3" FontSize="12"
-                                                    ToolTip.Tip="The tiles selected in the Tiles palette (select a tile layer to see it)" />
-                                            <ItemsControl ItemsSource="{Binding TilePictures}" VerticalAlignment="Center">
-                                                <ItemsControl.ItemsPanel>
-                                                    <ItemsPanelTemplate>
-                                                        <WrapPanel />
-                                                    </ItemsPanelTemplate>
-                                                </ItemsControl.ItemsPanel>
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate x:DataType="IImage">
-                                                        <Image Source="{Binding}" Width="28" Height="28" Margin="0,0,4,0" RenderOptions.BitmapInterpolationMode="None" />
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                            <TextBlock Classes="faint" FontSize="12" Text="{Binding TilesText}" VerticalAlignment="Center" />
-                                        </DockPanel>
-                                        <ComboBox ItemsSource="{Binding TerrainNames}" SelectedItem="{Binding Terrain}" IsVisible="{Binding ShowsTerrain}" MinWidth="200" />
-                                    </StackPanel>
-                                </Border>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
-                </StackPanel>
-
-                <!-- then -->
-                <StackPanel Spacing="6">
-                    <TextBlock Classes="caption" Text="PLACE" />
-                    <Border Background="{StaticResource Panel}" CornerRadius="6" Padding="10,8">
-                        <StackPanel Spacing="8">
-                            <Grid ColumnDefinitions="Auto,*,Auto,130" ColumnSpacing="8">
-                                <TextBlock Classes="dim" Text="on layer" VerticalAlignment="Center" />
-                                <AutoCompleteBox Grid.Column="1" Text="{Binding Output}" ItemsSource="{Binding LayerNames}" FilterMode="StartsWithOrdinal" MinimumPrefixLength="0"
-                                                 ToolTip.Tip="A tile layer, filled afresh each run (made if a map lacks it). Keep it for automapping." />
-                                <TextBlock Grid.Column="2" Classes="dim" Text="at the cell" VerticalAlignment="Center" />
-                                <ComboBox Grid.Column="3" ItemsSource="{Binding Spots}" SelectedItem="{Binding OutSpot}" HorizontalAlignment="Stretch" />
-                            </Grid>
-                            <DockPanel>
-                                <Button DockPanel.Dock="Right" Classes="ghost" Content="Use palette's stamp" Command="{Binding UseStampCommand}" Padding="8,3" FontSize="12"
-                                        ToolTip.Tip="The tiles picked in the Tiles palette (a block places as a block, from the cell's top-left)" />
-                                <Image Source="{Binding StampPicture}" Height="40" MaxWidth="200" HorizontalAlignment="Left" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" Margin="0,0,10,0" />
-                                <TextBlock Classes="faint" FontSize="12" Text="{Binding StampText}" VerticalAlignment="Center" />
-                            </DockPanel>
+        <Panel>
+            <TextBlock Classes="dim" Margin="24" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left" IsVisible="{Binding !HasRule}"
+                       Text="Automapping fills layers from what you painted: a shadow under every wall, a top on every cliff, flowers here and there on grass. Add a rule with +: say where it looks (When…) and what it places (Place…). The layers rules write to are filled afresh every run, so keep them for automapping." />
+            <ScrollViewer IsVisible="{Binding HasRule}">
+                <StackPanel DataContext="{Binding SelectedRule}" x:DataType="vm:AutoRuleViewModel" Margin="24,16" Spacing="14" MaxWidth="820" HorizontalAlignment="Left">
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+                        <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}" FontSize="16" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <TextBlock Classes="dim" Text="Chance" VerticalAlignment="Center" />
+                            <Slider Minimum="0" Maximum="100" Value="{Binding Chance}" Width="140" TickFrequency="5" IsSnapToTickEnabled="True" Margin="0,-8"
+                                    ToolTip.Tip="How often it fires where it matches: below 100% scatters (the same cells every run)" />
+                            <TextBlock Text="{Binding Chance, StringFormat={}{0}%}" VerticalAlignment="Center" MinWidth="40" />
                         </StackPanel>
-                    </Border>
+                    </Grid>
+
+                    <!-- when -->
+                    <StackPanel Spacing="6">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Classes="ghost" Command="{Binding AddConditionCommand}" Padding="8,3">
+                                <StackPanel Orientation="Horizontal" Spacing="4">
+                                    <c:Icon Data="{StaticResource I.Plus}" />
+                                    <TextBlock Classes="small" Text="Condition" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Classes="caption" Text="WHEN ALL OF THESE HOLD FOR A CELL" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <ItemsControl ItemsSource="{Binding Conditions}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:AutoConditionViewModel">
+                                    <Border Classes="card" Margin="0,0,0,6">
+                                        <StackPanel Spacing="6">
+                                            <Grid ColumnDefinitions="Auto,130,Auto,*,Auto,150,Auto" ColumnSpacing="8">
+                                                <TextBlock Classes="dim" Text="the cell" VerticalAlignment="Center" />
+                                                <ComboBox Grid.Column="1" ItemsSource="{Binding Spots}" SelectedItem="{Binding Where}" HorizontalAlignment="Stretch" />
+                                                <TextBlock Grid.Column="2" Classes="dim" Text="on" VerticalAlignment="Center" />
+                                                <AutoCompleteBox Grid.Column="3" Text="{Binding Layer}" ItemsSource="{Binding LayerNames}" FilterMode="StartsWithOrdinal" MinimumPrefixLength="0" Watermark="layer" />
+                                                <TextBlock Grid.Column="4" />
+                                                <ComboBox Grid.Column="5" ItemsSource="{Binding Matches}" SelectedItem="{Binding Match}" HorizontalAlignment="Stretch" />
+                                                <Button Grid.Column="6" Classes="ghost" Command="{Binding RemoveCommand}" ToolTip.Tip="Remove">
+                                                    <c:Icon Data="{StaticResource I.Close}" />
+                                                </Button>
+                                            </Grid>
+                                            <DockPanel IsVisible="{Binding ShowsTiles}">
+                                                <Button DockPanel.Dock="Right" Classes="small" Content="Use palette's tiles" Command="{Binding UseTilesCommand}"
+                                                        ToolTip.Tip="The tiles selected in the Tiles palette (select a tile layer to see it)" />
+                                                <ItemsControl ItemsSource="{Binding TilePictures}" VerticalAlignment="Center">
+                                                    <ItemsControl.ItemsPanel>
+                                                        <ItemsPanelTemplate>
+                                                            <WrapPanel />
+                                                        </ItemsPanelTemplate>
+                                                    </ItemsControl.ItemsPanel>
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate x:DataType="IImage">
+                                                            <Image Source="{Binding}" Width="28" Height="28" Margin="0,0,4,0" RenderOptions.BitmapInterpolationMode="None" />
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                                <TextBlock Classes="faint small" Text="{Binding TilesText}" VerticalAlignment="Center" />
+                                            </DockPanel>
+                                            <ComboBox ItemsSource="{Binding TerrainNames}" SelectedItem="{Binding Terrain}" IsVisible="{Binding ShowsTerrain}" MinWidth="200" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+
+                    <!-- then -->
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="caption" Text="PLACE" />
+                        <Border Classes="card">
+                            <StackPanel Spacing="8">
+                                <Grid ColumnDefinitions="Auto,*,Auto,130" ColumnSpacing="8">
+                                    <TextBlock Classes="dim" Text="on layer" VerticalAlignment="Center" />
+                                    <AutoCompleteBox Grid.Column="1" Text="{Binding Output}" ItemsSource="{Binding LayerNames}" FilterMode="StartsWithOrdinal" MinimumPrefixLength="0"
+                                                     ToolTip.Tip="A tile layer, filled afresh each run (made if a map lacks it). Keep it for automapping." />
+                                    <TextBlock Grid.Column="2" Classes="dim" Text="at the cell" VerticalAlignment="Center" />
+                                    <ComboBox Grid.Column="3" ItemsSource="{Binding Spots}" SelectedItem="{Binding OutSpot}" HorizontalAlignment="Stretch" />
+                                </Grid>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Classes="small" Content="Use palette's stamp" Command="{Binding UseStampCommand}"
+                                            ToolTip.Tip="The tiles picked in the Tiles palette (a block places as a block, from the cell's top-left)" />
+                                    <Image Source="{Binding StampPicture}" Height="40" MaxWidth="200" HorizontalAlignment="Left" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" Margin="0,0,10,0" />
+                                    <TextBlock Classes="faint small" Text="{Binding StampText}" VerticalAlignment="Center" />
+                                </DockPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
                 </StackPanel>
-            </StackPanel>
-        </ScrollViewer>
-    </Grid>
+            </ScrollViewer>
+        </Panel>
+    </DockPanel>
 </UserControl>

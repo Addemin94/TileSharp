@@ -58,6 +58,7 @@ public partial class MainViewModel
 			var bytes = await s.Workspace.ReadAsync(path) ?? throw new FileNotFoundException("file not found");
 			var tab = new ImageTabViewModel(this, s, path, Png.Decode(bytes)) { FocusColumn = focusColumn, FocusRow = focusRow };
 			tab.Changed += () => Redraw?.Invoke();
+			await tab.LoadReferenceAsync();
 			Documents.Add(tab);
 			ActiveDocument = tab;
 			Status = $"Opened {path} in the pixel editor";

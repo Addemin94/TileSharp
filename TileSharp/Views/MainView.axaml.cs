@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Data.Converters;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
@@ -46,6 +47,10 @@ public partial class MainView : UserControl
 		};
 	}
 
+	/// <summary>A recent project's folder name; the full path shows under it.</summary>
+	public static readonly IValueConverter FolderName = new FuncValueConverter<string?, string?>(path =>
+		path == null ? null : Path.GetFileName(path.TrimEnd('/', '\\')) is { Length: > 0 } name ? name : path);
+
 	MainViewModel? Vm => DataContext as MainViewModel;
 	MainViewModel? _subscribed;
 
@@ -70,16 +75,20 @@ public partial class MainView : UserControl
 
 	void OnVmChanged(object? sender, PropertyChangedEventArgs e)
 	{
-		if (e.PropertyName is nameof(MainViewModel.ShowProject) or nameof(MainViewModel.ShowLayers) or nameof(MainViewModel.ShowPalette))
+		if (e.PropertyName is nameof(MainViewModel.ShowProject) or nameof(MainViewModel.ShowLayers) or nameof(MainViewModel.ShowPalette)
+		    or nameof(MainViewModel.HasCurrentMap) or nameof(MainViewModel.HasImage))
 			UpdateLeftRows();
 	}
 
-	/// <summary>The left tool window area: top slot (Project or Layers) above the Palette, either can be hidden.</summary>
+	/// <summary>
+	/// The left tool window area: top slot (Project or Layers) above the Palette, either can be hidden.
+	/// With no map and no image there's nothing to pick from, so the Palette gives its room to the top slot.
+	/// </summary>
 	void UpdateLeftRows()
 	{
 		if (Vm is not { } vm)
 			return;
-		bool top = vm.ShowProject || vm.ShowLayers, bottom = vm.ShowPalette;
+		bool top = vm.ShowProject || vm.ShowLayers, bottom = vm.ShowPalette && (vm.HasCurrentMap || vm.HasImage || !top);
 		LeftGrid.RowDefinitions[0].Height = top ? new GridLength(bottom ? 2 : 1, GridUnitType.Star) : new GridLength(0);
 		LeftGrid.RowDefinitions[2].Height = bottom ? new GridLength(top ? 3 : 1, GridUnitType.Star) : new GridLength(0);
 		LeftSplitter.IsVisible = top && bottom;
@@ -111,7 +120,10 @@ public partial class MainView : UserControl
 		base.OnAttachedToVisualTree(e);
 		// shortcuts work wherever focus is, except while typing in a text box
 		if (TopLevel.GetTopLevel(this) is { } top)
+		{
 			top.AddHandler(KeyDownEvent, OnShortcut, RoutingStrategies.Tunnel);
+			top.AddHandler(KeyUpEvent, OnShortcutUp, RoutingStrategies.Tunnel);
+		}
 	}
 
 	/// <summary>File shortcuts while the keyboard is in the Project window.</summary>
@@ -216,8 +228,11 @@ public partial class MainView : UserControl
 			case Key.X:
 				tools.SwapColorsCommand.Execute(null);
 				break;
+			case Key.N when shift:
+				tools.MirrorY = !tools.MirrorY;
+				break;
 			case Key.N:
-				tools.Mirror = !tools.Mirror;
+				tools.MirrorX = !tools.MirrorX;
 				break;
 			case Key.W:
 				image.Seamless = !image.Seamless;
@@ -257,7 +272,17 @@ public partial class MainView : UserControl
 		return true;
 	}
 
+	// when Shift was last let go after a tap on its own; the next press within 400 ms counts as Shift twice
 	long _lastShift;
+	bool _shiftTap;
+
+	void OnShortcutUp(object? sender, KeyEventArgs e)
+	{
+		if (e.Key is not (Key.LeftShift or Key.RightShift))
+			return;
+		_lastShift = _shiftTap ? Environment.TickCount64 : 0;
+		_shiftTap = false;
+	}
 
 	void OnShortcut(object? sender, KeyEventArgs e)
 	{
@@ -295,18 +320,21 @@ public partial class MainView : UserControl
 		// Shift twice (like Rider), or Ctrl+Shift+P: Search Everywhere
 		if (e.Key is Key.LeftShift or Key.RightShift && e.KeyModifiers == KeyModifiers.Shift)
 		{
-			long now = Environment.TickCount64;
-			if (now - _lastShift < 400 && !vm.HasDialog)
+			if (_lastShift != 0 && Environment.TickCount64 - _lastShift < 400 && !vm.HasDialog)
 			{
 				_lastShift = 0;
+				_shiftTap = false;
 				vm.SearchEverywhereCommand.Execute(null);
 				e.Handled = true;
 				return;
 			}
-			_lastShift = now;
+			_shiftTap = true;
 		}
 		else
+		{
 			_lastShift = 0;
+			_shiftTap = false;
+		}
 		if (e.Key == Key.P && ctrl && shift && !vm.HasDialog)
 		{
 			vm.SearchEverywhereCommand.Execute(null);

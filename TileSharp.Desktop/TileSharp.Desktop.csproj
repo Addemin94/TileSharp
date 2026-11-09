@@ -9,6 +9,7 @@
 
   <PropertyGroup>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\TileSharp\Assets\tilesharp.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>

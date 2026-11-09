@@ -20,8 +20,12 @@ A map editor for 2D games, written in C# with [Avalonia](https://avaloniaui.net/
 # desktop; optionally open a project folder and a map straight away
 dotnet run --project TileSharp.Desktop -- ~/my-game forest.tsmap
 
-# browser (opens a local dev server)
+# browser, quick to start (opens a local dev server); .NET runs interpreted, so maps draw at a few frames a second
 dotnet run --project TileSharp.Browser
+
+# browser, full speed: compiled ahead of time to WebAssembly (takes a few minutes), then served as plain files
+dotnet publish TileSharp.Browser -c Release -o publish/browser
+python3 -m http.server 5400 -d publish/browser/wwwroot   # then open http://localhost:5400
 
 # tests: the core, plus a headless run of the real UI that saves screenshots
 TILESHARP_SHOTS=/tmp/tilesharp-shots dotnet test

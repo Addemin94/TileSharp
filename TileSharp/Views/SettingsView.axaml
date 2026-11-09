@@ -9,12 +9,12 @@
              x:DataType="vm:SettingsViewModel">
     <DockPanel Height="680">
         <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,14,0,0">
-            <TextBlock Classes="faint" FontSize="12" VerticalAlignment="Center" Text="Changes apply right away and are saved to tilesharp.project." />
+            <TextBlock Classes="faint small" VerticalAlignment="Center" Text="Changes apply right away and are saved to tilesharp.project." />
             <Button Classes="primary" Content="Done" Command="{Binding DoneCommand}" />
         </StackPanel>
 
         <!-- settings tree -->
-        <Border DockPanel.Dock="Left" Width="190" Background="{StaticResource Bg}" CornerRadius="6" Margin="0,0,16,0">
+        <Border Classes="well" DockPanel.Dock="Left" Width="190" Margin="0,0,16,0">
             <ListBox ItemsSource="{x:Static vm:SettingsViewModel.Pages}" SelectedItem="{Binding SelectedPage}" Padding="4,6" />
         </Border>
 
@@ -45,7 +45,7 @@
                             <c:Icon Data="{StaticResource I.Minus}" />
                         </Button>
                     </StackPanel>
-                    <Border Background="{StaticResource Bg}" CornerRadius="6">
+                    <Border Classes="well">
                         <ListBox Name="SetList" ItemsSource="{Binding Sets}" SelectedItem="{Binding SelectedSet}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate DataType="model:TerrainSet">
@@ -64,7 +64,7 @@
                         <TextBlock Classes="dim" Text="{Binding SetFile}" TextWrapping="Wrap" />
                     </c:Field>
                     <TextBlock Classes="dim" Text="{Binding SetInfo}" TextWrapping="Wrap" />
-                    <TextBlock Classes="faint" FontSize="12" TextWrapping="Wrap"
+                    <TextBlock Classes="help"
                                Text="Each terrain set is its own .tsterrain file: copy one into another project and it shows up there. Terrains, their look and the tiles for every corner pattern are edited in the terrain set editor." />
                     <Button Classes="primary" HorizontalAlignment="Left" Command="{Binding OpenSetCommand}" CommandParameter="{x:Null}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
@@ -87,7 +87,7 @@
                             <c:Icon Data="{StaticResource I.Minus}" />
                         </Button>
                     </StackPanel>
-                    <Border Background="{StaticResource Bg}" CornerRadius="6">
+                    <Border Classes="well">
                         <ListBox ItemsSource="{Binding Tilesets}" SelectedItem="{Binding SelectedTileset}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate DataType="model:Tileset">
@@ -130,7 +130,7 @@
                         </c:Field>
                         <TextBlock Classes="caption" Text="{Binding TilesetInfo}" Margin="92,4,0,8" />
                     </StackPanel>
-                    <Border Background="{StaticResource Bg}" CornerRadius="6" Padding="8">
+                    <Border Classes="well" Padding="8">
                         <ScrollViewer HorizontalScrollBarVisibility="Auto">
                             <c:TilesetView Source="{Binding TilesetPreview}" Tileset="{Binding SelectedTileset}" IsReadOnly="True" Scale="2"
                                            HorizontalAlignment="Left" VerticalAlignment="Top" />
@@ -151,7 +151,7 @@
                             <c:Icon Data="{StaticResource I.Minus}" />
                         </Button>
                     </StackPanel>
-                    <Border Background="{StaticResource Bg}" CornerRadius="6">
+                    <Border Classes="well">
                         <ListBox ItemsSource="{Binding Libraries}" SelectedItem="{Binding SelectedLibrary}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate DataType="model:SpriteLibrary">
@@ -184,20 +184,20 @@
                         <Button Classes="ghost" Command="{Binding AddClassCommand}" ToolTip.Tip="Add a class">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <c:Icon Data="{StaticResource I.Plus}" />
-                                <TextBlock Text="Class" FontSize="12" />
+                                <TextBlock Classes="small" Text="Class" />
                             </StackPanel>
                         </Button>
                         <Button Classes="ghost" Command="{Binding AddEnumCommand}" ToolTip.Tip="Add an enum">
                             <StackPanel Orientation="Horizontal" Spacing="4">
                                 <c:Icon Data="{StaticResource I.Plus}" />
-                                <TextBlock Text="Enum" FontSize="12" />
+                                <TextBlock Classes="small" Text="Enum" />
                             </StackPanel>
                         </Button>
                         <Button Classes="ghost" Command="{Binding RemoveTypeCommand}" ToolTip.Tip="Remove">
                             <c:Icon Data="{StaticResource I.Minus}" />
                         </Button>
                     </StackPanel>
-                    <Border Background="{StaticResource Bg}" CornerRadius="6">
+                    <Border Classes="well">
                         <ListBox ItemsSource="{Binding Types}" SelectedItem="{Binding SelectedType}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate DataType="vm:TypeItem">
@@ -248,7 +248,7 @@
                     <TextBlock Classes="dim" TextWrapping="Wrap"
                                Text="Plugins add layer types, tools, exporters, importers, templates, menu commands and tool windows. Drop a plugin folder (plugin.json + its .dll) into the plugins folder, or put one in a project's plugins/ folder. Changes take effect after a restart." />
                     <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanLoadPlugins}">
-                        <TextBlock Classes="faint" Text="{Binding PluginFolder}" VerticalAlignment="Center" FontSize="12" />
+                        <TextBlock Classes="faint small" Text="{Binding PluginFolder}" VerticalAlignment="Center" />
                         <Button Content="Open plugins folder" Command="{Binding OpenPluginsFolderCommand}" />
                     </StackPanel>
                 </StackPanel>
@@ -256,17 +256,17 @@
                     <ItemsControl ItemsSource="{Binding Plugins}">
                         <ItemsControl.ItemTemplate>
                             <DataTemplate DataType="vm:PluginRowViewModel">
-                                <Border Background="{StaticResource Bg}" CornerRadius="6" Padding="12,8" Margin="0,0,0,6">
+                                <Border Classes="well" Padding="12,8" Margin="0,0,0,6">
                                     <DockPanel>
                                         <CheckBox DockPanel.Dock="Right" IsChecked="{Binding Enabled}" IsVisible="{Binding CanToggle}" Content="Enabled" VerticalAlignment="Top" />
                                         <StackPanel Spacing="2">
                                             <StackPanel Orientation="Horizontal" Spacing="8">
                                                 <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                                <TextBlock Classes="faint" Text="{Binding Details}" FontSize="12" VerticalAlignment="Center" />
+                                                <TextBlock Classes="faint small" Text="{Binding Details}" VerticalAlignment="Center" />
                                             </StackPanel>
-                                            <TextBlock Classes="dim" Text="{Binding Description}" TextWrapping="Wrap" FontSize="12" />
+                                            <TextBlock Classes="dim small" Text="{Binding Description}" TextWrapping="Wrap" />
                                             <TextBlock Classes="caption" Text="{Binding State}" TextWrapping="Wrap" IsVisible="{Binding !HasError}" />
-                                            <TextBlock Foreground="{StaticResource Danger}" FontSize="12" Text="{Binding State}" TextWrapping="Wrap" IsVisible="{Binding HasError}" />
+                                            <TextBlock Classes="small" Foreground="{StaticResource Danger}" Text="{Binding State}" TextWrapping="Wrap" IsVisible="{Binding HasError}" />
                                         </StackPanel>
                                     </DockPanel>
                                 </Border>
@@ -288,7 +288,7 @@
                             <c:Icon Data="{StaticResource I.Minus}" />
                         </Button>
                     </StackPanel>
-                    <Border Background="{StaticResource Bg}" CornerRadius="6">
+                    <Border Classes="well">
                         <ListBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate DataType="model:ExportProfile">
@@ -329,14 +329,14 @@
                             </Button>
                             <TextBlock Classes="caption" Text="OUTPUTS" VerticalAlignment="Center" />
                         </DockPanel>
-                        <TextBlock Classes="faint" FontSize="12" Margin="0,0,0,8" TextWrapping="Wrap"
+                        <TextBlock Classes="help" Margin="0,0,0,8"
                                    Text="Paths are relative to the project folder. {map} is the map's id, {name} its name." />
                     </StackPanel>
                     <ScrollViewer>
                         <ItemsControl ItemsSource="{Binding Steps}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="vm:ExportStepViewModel">
-                                    <Border Background="{StaticResource Bg}" CornerRadius="6" Padding="10,8" Margin="0,0,0,6">
+                                    <Border Classes="well" Padding="10,8" Margin="0,0,0,6">
                                         <StackPanel Spacing="6">
                                             <Grid ColumnDefinitions="120,*,Auto" ColumnSpacing="8">
                                                 <ComboBox ItemsSource="{x:Static vm:SettingsViewModel.Kinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch"

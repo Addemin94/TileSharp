@@ -46,6 +46,7 @@ public partial class MainViewModel
 	{
 		if (value)
 			ActiveToolWindow = null;
+		OnPropertyChanged(nameof(ShowPropertiesPanel));
 	}
 
 	/// <summary>Rebuilds everything plugins contribute (they may load after the window is up).</summary>

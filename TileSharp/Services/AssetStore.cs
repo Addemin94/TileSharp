@@ -142,8 +142,15 @@ public sealed class AssetStore(Workspace workspace) : IMapAssets
 	/// <summary>Straight RGBA to the premultiplied BGRA the bitmaps use (safe to call on any thread).</summary>
 	public static byte[] ToPremultipliedBgra(Image32 img)
 	{
+		var dst = new byte[img.Pixels.Length];
+		ToPremultipliedBgra(img, dst);
+		return dst;
+	}
+
+	/// <summary>The same into a buffer of the same size, every byte written (so a reused buffer needs no clearing).</summary>
+	public static void ToPremultipliedBgra(Image32 img, byte[] dst)
+	{
 		var src = img.Pixels;
-		var dst = new byte[src.Length];
 		for (int i = 0; i < src.Length; i += 4)
 		{
 			int a = src[i + 3];
@@ -161,19 +168,27 @@ public sealed class AssetStore(Workspace workspace) : IMapAssets
 				dst[i + 2] = (byte)(src[i] * a / 255);
 				dst[i + 3] = (byte)a;
 			}
+			else
+				BitConverter.TryWriteBytes(dst.AsSpan(i), 0);
 		}
-		return dst;
 	}
 
 	public static WriteableBitmap ToBitmap(int width, int height, byte[] bgra)
 	{
 		var bmp = new WriteableBitmap(new PixelSize(width, height), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul);
+		CopyInto(bmp, bgra);
+		return bmp;
+	}
+
+	/// <summary>Replaces a bitmap's pixels (premultiplied BGRA of its size), so a picture redrawn often keeps one bitmap.</summary>
+	public static void CopyInto(WriteableBitmap bmp, byte[] bgra)
+	{
+		int width = bmp.PixelSize.Width, height = bmp.PixelSize.Height;
 		using var fb = bmp.Lock();
 		if (fb.RowBytes == width * 4)
-			System.Runtime.InteropServices.Marshal.Copy(bgra, 0, fb.Address, bgra.Length);
+			System.Runtime.InteropServices.Marshal.Copy(bgra, 0, fb.Address, width * height * 4);
 		else
 			for (int y = 0; y < height; y++)
 				System.Runtime.InteropServices.Marshal.Copy(bgra, y * width * 4, fb.Address + y * fb.RowBytes, width * 4);
-		return bmp;
 	}
 }

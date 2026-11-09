@@ -21,7 +21,7 @@
                     </Button>
                     <TextBlock Classes="caption" Text="CUSTOM PROPERTIES" VerticalAlignment="Center" />
                 </DockPanel>
-                <TextBlock Classes="faint" FontSize="12" Text="None. Games read these from the export." TextWrapping="Wrap">
+                <TextBlock Classes="help" Text="None. Games read these from the export.">
                     <TextBlock.IsVisible>
                         <MultiBinding Converter="{x:Static BoolConverters.And}">
                             <Binding Path="IsEmpty" />
@@ -32,7 +32,7 @@
                 <ItemsControl ItemsSource="{Binding Rows}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate DataType="vm:PropertyRowViewModel">
-                            <Border Background="{StaticResource Bg}" CornerRadius="6" Padding="6" Margin="0,2" ToolTip.Tip="{Binding Tip}">
+                            <Border Classes="well" Padding="6" Margin="0,2" ToolTip.Tip="{Binding Tip}">
                                 <StackPanel Spacing="4">
                                     <Grid ColumnDefinitions="*,104,Auto" ColumnSpacing="4" Opacity="{Binding RowOpacity}">
                                         <TextBox Text="{Binding Name, UpdateSourceTrigger=LostFocus}" Watermark="name" IsReadOnly="{Binding !CanRename}" />
@@ -69,7 +69,7 @@
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="vm:FlagViewModel">
-                                                <ToggleButton Content="{Binding Name}" IsChecked="{Binding On}" Margin="0,0,4,4" Padding="8,2" FontSize="12" />
+                                                <ToggleButton Classes="small" Content="{Binding Name}" IsChecked="{Binding On}" Margin="0,0,4,4" />
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
@@ -120,7 +120,7 @@
                         <c:Icon Data="{StaticResource I.Search}" Margin="8,0,0,0" />
                     </TextBox.InnerLeftContent>
                 </TextBox>
-                <TextBlock Classes="dim" FontSize="12" Text="Nothing found." IsVisible="{Binding HasNothing}" Margin="4" />
+                <TextBlock Classes="dim small" Text="Nothing found." IsVisible="{Binding HasNothing}" Margin="4" />
                 <ListBox ItemsSource="{Binding Results}" SelectedItem="{Binding Selected}" MaxHeight="420">
                     <ListBox.ItemTemplate>
                         <DataTemplate DataType="vm:SearchEntry">
@@ -165,7 +165,7 @@
                 <c:Field Header="">
                     <CheckBox IsChecked="{Binding AsSurface}" Content="Also start a surface with it, to add your own layers" />
                 </c:Field>
-                <TextBlock Foreground="{StaticResource Danger}" Text="{Binding Error}" TextWrapping="Wrap"
+                <TextBlock Classes="error" Text="{Binding Error}"
                            IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,14,0,0">
                     <Button Content="Cancel" Command="{Binding CancelCommand}" />
@@ -235,7 +235,7 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                 </c:Field>
-                <TextBlock Classes="dim" FontSize="12" Margin="92,0,0,4" TextWrapping="Wrap" IsVisible="{Binding NeedsLibrary}"
+                <TextBlock Classes="dim small" Margin="92,0,0,4" TextWrapping="Wrap" IsVisible="{Binding NeedsLibrary}"
                            Text="Add an image library (a folder) in Project Settings first." />
                 <c:Field Header="Folder" IsVisible="{Binding IsTileset}">
                     <TextBox Text="{Binding Folder}" />
@@ -307,13 +307,13 @@
                                         <c:Icon Data="{Binding Icon}" />
                                         <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
                                     </StackPanel>
-                                    <TextBlock Classes="dim" TextWrapping="Wrap" FontSize="12" Text="{Binding Description}" />
+                                    <TextBlock Classes="dim small" TextWrapping="Wrap" Text="{Binding Description}" />
                                 </StackPanel>
                             </ToggleButton>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Foreground="{StaticResource Danger}" Text="{Binding Error}" TextWrapping="Wrap" Margin="0,6,0,0"
+                <TextBlock Classes="error" Text="{Binding Error}" Margin="0,6,0,0"
                            IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,14,0,0">
                     <Button Content="Cancel" Command="{Binding CancelCommand}" />
@@ -326,8 +326,8 @@
             <StackPanel Spacing="6">
                 <TextBlock Classes="dim" Text="{Binding Label}" />
                 <TextBox Name="InputText" Text="{Binding Text}" />
-                <TextBlock Classes="faint" FontSize="12" Text="{Binding Hint}" TextWrapping="Wrap" />
-                <TextBlock Foreground="{StaticResource Danger}" Text="{Binding Error}" TextWrapping="Wrap"
+                <TextBlock Classes="help" Text="{Binding Hint}" />
+                <TextBlock Classes="error" Text="{Binding Error}"
                            IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="8" Margin="0,10,0,0">
                     <Button Content="Cancel" Command="{Binding CancelCommand}" />
@@ -345,7 +345,7 @@
                 </TextBox>
                 <TextBlock Grid.Row="1" Classes="dim" Text="Scanning project…" IsVisible="{Binding Loading}" Margin="0,0,0,8" />
                 <Grid Grid.Row="2" ColumnDefinitions="*,200" ColumnSpacing="12">
-                    <Border Background="{StaticResource Bg}" CornerRadius="6">
+                    <Border Classes="well">
                         <ListBox Name="AssetList" ItemsSource="{Binding Items}" SelectedItem="{Binding Selected}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
@@ -358,7 +358,7 @@
                         </ListBox>
                     </Border>
                     <StackPanel Grid.Column="1" Spacing="8">
-                        <Border Background="{StaticResource Bg}" CornerRadius="6" Height="200" ClipToBounds="True">
+                        <Border Classes="well" Height="200" ClipToBounds="True">
                             <Image Source="{Binding Preview}" Stretch="Uniform" Margin="8" RenderOptions.BitmapInterpolationMode="None" />
                         </Border>
                         <TextBlock Classes="dim" Text="{Binding PreviewText}" HorizontalAlignment="Center" />
@@ -396,41 +396,87 @@
                         <Button Classes="ghost" ToolTip.Tip="Main menu">
                             <c:Icon Data="{StaticResource I.Menu}" />
                             <Button.Flyout>
+                                <!-- grouped like an IDE's menu bar: creating and moving files, editing, what's shown, the map, plugins -->
                                 <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                                    <MenuItem Header="New Project…" Command="{Binding NewProjectCommand}" InputGesture="Ctrl+Shift+N" />
-                                    <Separator />
-                                    <MenuItem Header="New Map…" Command="{Binding NewMapCommand}" InputGesture="Ctrl+N" />
-                                    <MenuItem Header="Generate Map…" Command="{Binding OpenGeneratorCommand}" />
-                                    <MenuItem Header="New Sprite…" Command="{Binding NewImageCommand}" CommandParameter="sprite" />
-                                    <MenuItem Header="New Tileset…" Command="{Binding NewImageCommand}" CommandParameter="tileset" />
-                                    <MenuItem Header="Extract from Project Image…" Command="{Binding ExtractFromProjectCommand}" />
-                                    <MenuItem Header="Extract from File…" Command="{Binding ExtractFromFileCommand}" />
-                                    <MenuItem Header="Open Folder…" Command="{Binding OpenFolderCommand}" InputGesture="Ctrl+O" />
-                                    <Separator />
-                                    <MenuItem Header="Save" Command="{Binding SaveCommand}" InputGesture="Ctrl+S" />
-                                    <MenuItem Header="Save All" Command="{Binding SaveAllCommand}" InputGesture="Ctrl+Shift+S" />
-                                    <MenuItem Header="Close Tab" Command="{Binding CloseTabCommand}" CommandParameter="{x:Null}" InputGesture="Ctrl+W" />
-                                    <Separator />
-                                    <MenuItem Header="Import Map…" Command="{Binding ImportMapCommand}" IsVisible="{Binding HasImporters}" />
-                                    <MenuItem Header="Import Tiled Tileset…" Command="{Binding ImportTilesetCommand}" />
-                                    <MenuItem Header="Export Map" Command="{Binding ExportCommand}" InputGesture="Ctrl+E" />
-                                    <MenuItem Header="Export All Maps" Command="{Binding ExportAllCommand}" />
-                                    <Separator />
-                                    <MenuItem Header="Undo" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
-                                    <MenuItem Header="Redo" Command="{Binding RedoCommand}" InputGesture="Ctrl+Shift+Z" />
-                                    <Separator />
-                                    <MenuItem Header="Show Grid" Command="{Binding ToggleGridCommand}" InputGesture="Ctrl+G" />
-                                    <MenuItem Header="Seamless View" Command="{Binding ToggleSeamlessCommand}" InputGesture="W" />
-                                    <MenuItem Header="Highlight Current Layer" Command="{Binding ToggleHighlightLayerCommand}" InputGesture="Ctrl+H" />
-                                    <MenuItem Header="Minimap" Command="{Binding ToggleMinimapCommand}" InputGesture="Ctrl+M" />
-                                    <Separator />
-                                    <MenuItem Header="New World…" Command="{Binding NewWorldCommand}" />
-                                    <MenuItem Header="Search Everywhere…" Command="{Binding SearchEverywhereCommand}" InputGesture="Ctrl+Shift+P" />
-                                    <MenuItem Header="Automapping…" Command="{Binding OpenAutomapCommand}" />
-                                    <MenuItem Header="Run Automapping" Command="{Binding RunAutomapCommand}" InputGesture="Ctrl+Shift+A" />
-                                    <MenuItem Header="Preview Parallax" Command="{Binding TogglePreviewParallaxCommand}" />
-                                    <MenuItem Header="Fit Map" Command="{Binding FitCommand}" InputGesture="Home" />
-                                    <Separator />
+                                    <MenuItem Header="File">
+                                        <MenuItem Header="New Project…" Command="{Binding NewProjectCommand}" InputGesture="Ctrl+Shift+N" />
+                                        <MenuItem Header="Open Folder…" Command="{Binding OpenFolderCommand}" InputGesture="Ctrl+O" />
+                                        <MenuItem Header="Recent Projects" Classes="recent" ItemsSource="{Binding RecentProjects}" IsVisible="{Binding HasRecent}">
+                                            <MenuItem.Styles>
+                                                <Style Selector="MenuItem.recent > MenuItem" x:DataType="x:String">
+                                                    <Setter Property="Header" Value="{Binding}" />
+                                                    <Setter Property="Command" Value="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).OpenRecentCommand}" />
+                                                    <Setter Property="CommandParameter" Value="{Binding}" />
+                                                </Style>
+                                            </MenuItem.Styles>
+                                        </MenuItem>
+                                        <Separator />
+                                        <MenuItem Header="New Map…" Command="{Binding NewMapCommand}" InputGesture="Ctrl+N" />
+                                        <MenuItem Header="Generate Map…" Command="{Binding OpenGeneratorCommand}" />
+                                        <MenuItem Header="New World…" Command="{Binding NewWorldCommand}" />
+                                        <MenuItem Header="New Terrain Set" Command="{Binding NewTerrainSetCommand}" />
+                                        <MenuItem Header="New Surface" Command="{Binding NewSurfaceCommand}" />
+                                        <MenuItem Header="New Sprite…" Command="{Binding NewImageCommand}" CommandParameter="sprite" />
+                                        <MenuItem Header="New Tileset…" Command="{Binding NewImageCommand}" CommandParameter="tileset" />
+                                        <Separator />
+                                        <MenuItem Header="Save" Command="{Binding SaveCommand}" InputGesture="Ctrl+S" />
+                                        <MenuItem Header="Save All" Command="{Binding SaveAllCommand}" InputGesture="Ctrl+Shift+S" />
+                                        <MenuItem Header="Close Tab" Command="{Binding CloseTabCommand}" CommandParameter="{x:Null}" InputGesture="Ctrl+W" />
+                                        <Separator />
+                                        <MenuItem Header="Extract from Project Image…" Command="{Binding ExtractFromProjectCommand}" />
+                                        <MenuItem Header="Extract from File…" Command="{Binding ExtractFromFileCommand}" />
+                                        <MenuItem Header="Import Map…" Command="{Binding ImportMapCommand}" IsVisible="{Binding HasImporters}" />
+                                        <MenuItem Header="Import Tiled Tileset…" Command="{Binding ImportTilesetCommand}" />
+                                        <Separator />
+                                        <MenuItem Header="Export Map" Command="{Binding ExportCommand}" InputGesture="Ctrl+E" />
+                                        <MenuItem Header="Export All Maps" Command="{Binding ExportAllCommand}" />
+                                    </MenuItem>
+                                    <MenuItem Header="Edit">
+                                        <MenuItem Header="Undo" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z" />
+                                        <MenuItem Header="Redo" Command="{Binding RedoCommand}" InputGesture="Ctrl+Shift+Z" />
+                                        <Separator />
+                                        <MenuItem Header="Search Everywhere…" Command="{Binding SearchEverywhereCommand}" InputGesture="Ctrl+Shift+P" />
+                                    </MenuItem>
+                                    <MenuItem Header="View">
+                                        <!-- tool windows; Project and Layers take turns in the top-left slot -->
+                                        <MenuItem Header="Project" ToggleType="CheckBox" IsChecked="{Binding ShowProject, Mode=OneWay}"
+                                                  Command="{Binding TogglePanelCommand}" CommandParameter="project" />
+                                        <MenuItem Header="Layers" ToggleType="CheckBox" IsChecked="{Binding ShowLayers, Mode=OneWay}"
+                                                  Command="{Binding TogglePanelCommand}" CommandParameter="layers" />
+                                        <MenuItem Header="Palette" ToggleType="CheckBox" IsChecked="{Binding ShowPalette, Mode=OneWay}"
+                                                  Command="{Binding TogglePanelCommand}" CommandParameter="palette" />
+                                        <MenuItem Header="Properties" ToggleType="CheckBox" IsChecked="{Binding ShowProperties, Mode=OneWay}"
+                                                  Command="{Binding TogglePanelCommand}" CommandParameter="properties" />
+                                        <Separator />
+                                        <MenuItem Header="Back" Command="{Binding GoBackCommand}" InputGesture="Alt+Left" />
+                                        <MenuItem Header="Forward" Command="{Binding GoForwardCommand}" InputGesture="Alt+Right" />
+                                        <MenuItem Header="Back to Current Map" Command="{Binding GoToCurrentMapCommand}" InputGesture="Alt+M" />
+                                        <Separator />
+                                        <MenuItem Header="Show Grid" ToggleType="CheckBox" IsChecked="{Binding ActiveTab.ShowGrid, Mode=OneWay, FallbackValue=False}"
+                                                  Command="{Binding ToggleGridCommand}" InputGesture="Ctrl+G" />
+                                        <MenuItem Header="Seamless View" ToggleType="CheckBox" IsChecked="{Binding ActiveTab.Seamless, Mode=OneWay, FallbackValue=False}"
+                                                  Command="{Binding ToggleSeamlessCommand}" InputGesture="W" />
+                                        <MenuItem Header="Highlight Current Layer" ToggleType="CheckBox" IsChecked="{Binding HighlightLayer, Mode=OneWay}"
+                                                  Command="{Binding ToggleHighlightLayerCommand}" InputGesture="Ctrl+H" />
+                                        <MenuItem Header="Minimap" ToggleType="CheckBox" IsChecked="{Binding ShowMinimap, Mode=OneWay}"
+                                                  Command="{Binding ToggleMinimapCommand}" InputGesture="Ctrl+M" />
+                                        <MenuItem Header="Collision" ToggleType="CheckBox" IsChecked="{Binding ShowCollision, Mode=OneWay}"
+                                                  Command="{Binding ToggleCollisionCommand}" InputGesture="Alt+C" />
+                                        <MenuItem Header="Preview Parallax" ToggleType="CheckBox" IsChecked="{Binding PreviewParallax, Mode=OneWay}"
+                                                  Command="{Binding TogglePreviewParallaxCommand}" />
+                                        <MenuItem Header="Play Animations" ToggleType="CheckBox" IsChecked="{Binding PlayAnimations, Mode=OneWay}"
+                                                  Command="{Binding ToggleAnimationsCommand}" InputGesture="Shift+P" />
+                                        <Separator />
+                                        <MenuItem Header="Fit Map" Command="{Binding FitCommand}" InputGesture="Home" />
+                                    </MenuItem>
+                                    <MenuItem Header="Map">
+                                        <MenuItem Header="Run Automapping" Command="{Binding RunAutomapCommand}" InputGesture="Ctrl+Shift+A" />
+                                        <MenuItem Header="Automapping Rules…" Command="{Binding OpenAutomapCommand}" />
+                                        <Separator />
+                                        <MenuItem Header="Edit Terrain Set" Command="{Binding EditTerrainSetCommand}" />
+                                        <Separator />
+                                        <MenuItem Header="Export Map" Command="{Binding ExportCommand}" InputGesture="Ctrl+E" />
+                                    </MenuItem>
                                     <MenuItem Header="Tools" Classes="plugin-commands" ItemsSource="{Binding CommandItems}" IsVisible="{Binding HasCommands}">
                                         <MenuItem.Styles>
                                             <Style Selector="MenuItem.plugin-commands > MenuItem" x:DataType="vm:CommandItemViewModel">
@@ -441,7 +487,6 @@
                                     </MenuItem>
                                     <Separator />
                                     <MenuItem Header="Project Settings…" Command="{Binding ShowSettingsCommand}" CommandParameter="{x:Null}" InputGesture="Ctrl+Alt+S" />
-                                    <MenuItem Header="Edit Terrain Set" Command="{Binding EditTerrainSetCommand}" />
                                     <MenuItem Header="Plugins…" Command="{Binding ShowSettingsCommand}" CommandParameter="Plugins" />
                                 </MenuFlyout>
                             </Button.Flyout>
@@ -564,10 +609,13 @@
                         <Button Classes="primary" Command="{Binding ExportCommand}" ToolTip.Tip="Export the map with this profile (Ctrl+E)" Padding="10,4" Margin="4,0,0,0">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <c:Icon Data="{StaticResource I.Play}" Filled="True" Width="12" Height="12" />
-                                <TextBlock Text="Export" Foreground="White" />
+                                <TextBlock Text="Export" />
                             </StackPanel>
                         </Button>
                         <Border Classes="vsep" />
+                        <Button Classes="ghost" Command="{Binding SearchEverywhereCommand}" ToolTip.Tip="Search Everywhere: commands, tools, maps, layers, files (Shift twice, or Ctrl+Shift+P)">
+                            <c:Icon Data="{StaticResource I.Search}" />
+                        </Button>
                         <Button Classes="ghost" Command="{Binding ShowSettingsCommand}" CommandParameter="{x:Null}" ToolTip.Tip="Project settings (Ctrl+Alt+S)">
                             <c:Icon Data="{StaticResource I.Settings}" />
                         </Button>
@@ -575,21 +623,21 @@
                 </Grid>
             </Border>
 
-            <!-- status bar -->
+            <!-- status bar: where you are on the left, what just happened in the middle, the view's state on the right -->
             <Border DockPanel.Dock="Bottom" Height="26" Background="{StaticResource Panel}" BorderBrush="{StaticResource Bg}" BorderThickness="0,1,0,0">
                 <Grid ColumnDefinitions="Auto,*,Auto" Margin="10,0">
                     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding ProjectName}" FontSize="12" />
-                        <TextBlock Classes="faint" Text="›" FontSize="12" IsVisible="{Binding HasTab}" />
-                        <TextBlock Classes="dim" Text="{Binding Breadcrumb}" FontSize="12" />
+                        <TextBlock Classes="small" Text="{Binding ProjectName}" />
+                        <TextBlock Classes="faint small" Text="›" IsVisible="{Binding HasTab}" />
+                        <TextBlock Classes="dim small" Text="{Binding Breadcrumb}" />
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Classes="faint" Text="{Binding Status}" FontSize="12" Margin="24,0" VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Classes="dim small" Text="{Binding Status}" Margin="24,0" VerticalAlignment="Center"
+                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Status}" />
                     <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
-                        <TextBlock Classes="dim" Text="{Binding CursorText}" FontSize="12" />
-                        <TextBlock Classes="dim" Text="{Binding ZoomText}" FontSize="12" />
-                        <TextBlock Classes="dim" Text="{Binding WrapText}" FontSize="12" />
-                        <TextBlock Classes="dim" Text="{Binding SavedText}" FontSize="12" />
+                        <TextBlock Classes="dim small" Text="{Binding CursorText}" />
+                        <TextBlock Classes="dim small" Text="{Binding ZoomText}" />
+                        <TextBlock Classes="dim small" Text="{Binding WrapText}" />
+                        <TextBlock Classes="dim small" Text="{Binding SavedText}" />
                     </StackPanel>
                 </Grid>
             </Border>
@@ -616,7 +664,7 @@
             <!-- right tool window stripe -->
             <Border DockPanel.Dock="Right" Width="40" Background="{StaticResource Panel}" BorderBrush="{StaticResource Bg}" BorderThickness="1,0,0,0">
                 <StackPanel Margin="0,6">
-                    <ToggleButton Classes="ghost stripe" IsChecked="{Binding ShowProperties}" ToolTip.Tip="Properties (Alt+4)">
+                    <ToggleButton Classes="ghost stripe" Classes.unavailable="{Binding !HasProperties}" IsChecked="{Binding ShowProperties}" ToolTip.Tip="Properties (Alt+4)">
                         <c:Icon Data="{StaticResource I.Sliders}" />
                     </ToggleButton>
                     <ItemsControl ItemsSource="{Binding ToolWindowItems}">
@@ -632,10 +680,10 @@
             </Border>
 
             <!-- right tool window: a plugin's -->
-            <Border Name="ToolWindowPanel" DockPanel.Dock="Right" Width="310" Background="{StaticResource Panel}" BorderBrush="{StaticResource Bg}" BorderThickness="1,0,0,0"
+            <Border Name="ToolWindowPanel" Classes="side-panel" DockPanel.Dock="Right" Width="310" BorderThickness="1,0,0,0"
                     IsVisible="{Binding ShowToolWindow}">
                 <DockPanel>
-                    <Border DockPanel.Dock="Top" Height="36" Padding="12,0,6,0" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                    <Border Classes="panel-header divided">
                         <TextBlock Classes="panel-title" Text="{Binding ActiveToolWindow.Title}" />
                     </Border>
                     <ContentControl Name="PluginWindowHost" Content="{Binding ActiveToolWindow.Content}" />
@@ -644,16 +692,13 @@
 
             <c:PanelResizer DockPanel.Dock="Right" Target="{Binding #ToolWindowPanel}" Key="toolWindow" />
 
-            <!-- right tool window: Properties -->
-            <Border Name="PropertiesPanel" DockPanel.Dock="Right" Width="310" Background="{StaticResource Panel}" BorderBrush="{StaticResource Bg}" BorderThickness="1,0,0,0"
-                    IsVisible="{Binding ShowProperties}">
+            <!-- right tool window: Properties (it steps aside for views with a side panel of their own) -->
+            <Border Name="PropertiesPanel" Classes="side-panel" DockPanel.Dock="Right" Width="310" BorderThickness="1,0,0,0"
+                    IsVisible="{Binding ShowPropertiesPanel}">
                 <DockPanel>
-                    <Border DockPanel.Dock="Top" Height="36" Padding="12,0,6,0" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1">
+                    <Border Classes="panel-header divided">
                         <TextBlock Classes="panel-title" Text="Properties" />
                     </Border>
-                    <TextBlock Classes="dim" Text="Open a map or an image to see its properties." Margin="16" TextWrapping="Wrap" IsVisible="{Binding !HasDocument}" />
-                    <TextBlock Classes="dim" Text="The Extract view keeps its settings on its own right-hand side." Margin="16" TextWrapping="Wrap" IsVisible="{Binding HasExtract}" />
-                    <TextBlock Classes="dim" Text="The Generate view keeps its settings and rules on its own right-hand side." Margin="16" TextWrapping="Wrap" IsVisible="{Binding HasGenerator}" />
                     <ScrollViewer IsVisible="{Binding HasTerrainSet}" HorizontalScrollBarVisibility="Disabled">
                         <v:TerrainSetInspector Name="TerrainSetInspector" DataContext="{Binding ActiveTerrainSet}" />
                     </ScrollViewer>
@@ -713,7 +758,7 @@
                                             <c:Icon Data="{StaticResource I.Trash}" />
                                         </Button>
                                     </StackPanel>
-                                    <TextBlock Classes="faint" FontSize="12" TextWrapping="Wrap"
+                                    <TextBlock Classes="help"
                                                Text="These act on the selection if there is one, else on the focused tile (click a tile to focus it), else on the whole image." />
                                 </StackPanel>
                             </c:Section>
@@ -776,6 +821,64 @@
                                     </StackPanel>
                                 </StackPanel>
                             </c:Section>
+                            <c:Section Header="Reference">
+                                <StackPanel Spacing="8">
+                                    <TextBlock Classes="help" IsVisible="{Binding !HasReference}"
+                                               Text="A picture behind the pixels to draw over: a sketch, a photo, concept art. It's never part of the image." />
+                                    <Button Classes="small" Command="{Binding ChooseReferenceCommand}" HorizontalAlignment="Left" IsVisible="{Binding !HasReference}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <c:Icon Data="{StaticResource I.Image}" />
+                                            <TextBlock Text="Choose Picture…" />
+                                        </StackPanel>
+                                    </Button>
+                                    <StackPanel Spacing="6" IsVisible="{Binding HasReference}">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Classes="ghost" Command="{Binding ClearReferenceCommand}" ToolTip.Tip="Remove the reference">
+                                                <c:Icon Data="{StaticResource I.Trash}" />
+                                            </Button>
+                                            <ToggleButton DockPanel.Dock="Right" Classes="ghost" IsChecked="{Binding ShowReference}" ToolTip.Tip="Show or hide the reference">
+                                                <Panel>
+                                                    <c:Icon Data="{StaticResource I.Eye}" IsVisible="{Binding ShowReference}" />
+                                                    <c:Icon Data="{StaticResource I.EyeOff}" IsVisible="{Binding !ShowReference}" />
+                                                </Panel>
+                                            </ToggleButton>
+                                            <TextBlock Text="{Binding ReferenceName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                        </DockPanel>
+                                        <c:Field Header="Opacity">
+                                            <Slider Minimum="5" Maximum="100" Value="{Binding ReferencePercent}" Margin="0,-8" />
+                                        </c:Field>
+                                        <c:Field Header="Zoom" ToolTip.Tip="The picture's size, in percent of its fitted size">
+                                            <Grid ColumnDefinitions="*,6,72">
+                                                <Slider Minimum="10" Maximum="400" Value="{Binding ReferenceScale}" Margin="0,-8" />
+                                                <NumericUpDown Grid.Column="2" Value="{Binding ReferenceScale}" Minimum="1" Maximum="2000" Increment="10" FormatString="0"
+                                                               ShowButtonSpinner="False" InnerRightContent="%" ToolTip.Tip="Any size from 1 to 2000 %; Up/Down keys step 10" />
+                                            </Grid>
+                                        </c:Field>
+                                        <c:Field Header="Offset" ToolTip.Tip="Moves the picture from its fitted place, in image pixels">
+                                            <Grid ColumnDefinitions="*,6,*,Auto">
+                                                <NumericUpDown Value="{Binding ReferenceX}" Increment="1" FormatString="0.##" ShowButtonSpinner="False"
+                                                               ToolTip.Tip="Right (minus: left), in image pixels; Up/Down keys step one">
+                                                    <NumericUpDown.InnerLeftContent>
+                                                        <TextBlock Classes="dim" Text="X" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                    </NumericUpDown.InnerLeftContent>
+                                                </NumericUpDown>
+                                                <NumericUpDown Grid.Column="2" Value="{Binding ReferenceY}" Increment="1" FormatString="0.##" ShowButtonSpinner="False"
+                                                               ToolTip.Tip="Down (minus: up), in image pixels; Up/Down keys step one">
+                                                    <NumericUpDown.InnerLeftContent>
+                                                        <TextBlock Classes="dim" Text="Y" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                    </NumericUpDown.InnerLeftContent>
+                                                </NumericUpDown>
+                                                <Button Grid.Column="3" Classes="ghost" Command="{Binding ResetReferencePlacementCommand}" Margin="2,0,0,0"
+                                                        ToolTip.Tip="Back to its fitted place and size">
+                                                    <c:Icon Data="{StaticResource I.Rotate}" />
+                                                </Button>
+                                            </Grid>
+                                        </c:Field>
+                                        <TextBlock Classes="help" Text="On the canvas: Ctrl+drag moves it, Ctrl+wheel zooms it." />
+                                        <Button Classes="small" Content="Change Picture…" Command="{Binding ChooseReferenceCommand}" HorizontalAlignment="Left" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </c:Section>
                             <c:Section Header="Live">
                                 <TextBlock Classes="dim" TextWrapping="Wrap"
                                            Text="Every stroke shows up straight away in open maps and palettes. Save (Ctrl+S) writes the PNG; closing without saving puts the file's version back." />
@@ -796,19 +899,19 @@
                                     <c:Field Header="Template" IsVisible="{Binding IsInstance}">
                                         <StackPanel Spacing="4">
                                             <TextBlock Text="{Binding TemplateName}" FontWeight="SemiBold" />
-                                            <TextBlock Classes="dim" FontSize="12" Text="{Binding OverridesText}" TextWrapping="Wrap" />
+                                            <TextBlock Classes="dim small" Text="{Binding OverridesText}" TextWrapping="Wrap" />
                                             <WrapPanel>
-                                                <Button Classes="ghost" Padding="6,3" Margin="0,0,4,0" Content="Update template" Command="{Binding UpdateTemplateCommand}"
+                                                <Button Classes="small" Margin="0,0,4,4" Content="Update template" Command="{Binding UpdateTemplateCommand}"
                                                         ToolTip.Tip="Make the template like this one: every instance follows, except in what it changed itself" />
-                                                <Button Classes="ghost" Padding="6,3" Margin="0,0,4,0" Content="Reset" Command="{Binding ResetToTemplateCommand}"
+                                                <Button Classes="small" Margin="0,0,4,4" Content="Reset" Command="{Binding ResetToTemplateCommand}"
                                                         ToolTip.Tip="Undo this one's own changes: back to the template" />
-                                                <Button Classes="ghost" Padding="6,3" Content="Detach" Command="{Binding DetachTemplateCommand}"
+                                                <Button Classes="small" Margin="0,0,0,4" Content="Detach" Command="{Binding DetachTemplateCommand}"
                                                         ToolTip.Tip="Keep it as it is, no longer following the template" />
                                             </WrapPanel>
                                         </StackPanel>
                                     </c:Field>
                                     <c:Field Header="" IsVisible="{Binding IsNotInstance}">
-                                        <Button Classes="ghost" Padding="6,3" HorizontalAlignment="Left" Content="Save as template…" Command="{Binding SaveAsTemplateCommand}"
+                                        <Button Classes="small" HorizontalAlignment="Left" Content="Save as template…" Command="{Binding SaveAsTemplateCommand}"
                                                 ToolTip.Tip="Keep this object for placing again (N); its copies follow it when you update the template" />
                                     </c:Field>
                                     <c:Field Header="Position">
@@ -922,33 +1025,33 @@
                                     </c:Field>
                                     <c:Field Header="Align">
                                         <UniformGrid Columns="3">
-                                            <Button Classes="ghost" Content="Left" FontSize="12" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).AlignSelectionCommand}" CommandParameter="Left" />
-                                            <Button Classes="ghost" Content="Centre" FontSize="12" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).AlignSelectionCommand}" CommandParameter="Center" />
-                                            <Button Classes="ghost" Content="Right" FontSize="12" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).AlignSelectionCommand}" CommandParameter="Right" />
-                                            <Button Classes="ghost" Content="Top" FontSize="12" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).AlignSelectionCommand}" CommandParameter="Top" />
-                                            <Button Classes="ghost" Content="Middle" FontSize="12" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).AlignSelectionCommand}" CommandParameter="Middle" />
-                                            <Button Classes="ghost" Content="Bottom" FontSize="12" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).AlignSelectionCommand}" CommandParameter="Bottom" />
+                                            <Button Classes="ghost small" Content="Left" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).AlignSelectionCommand}" CommandParameter="Left" />
+                                            <Button Classes="ghost small" Content="Centre" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).AlignSelectionCommand}" CommandParameter="Center" />
+                                            <Button Classes="ghost small" Content="Right" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).AlignSelectionCommand}" CommandParameter="Right" />
+                                            <Button Classes="ghost small" Content="Top" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).AlignSelectionCommand}" CommandParameter="Top" />
+                                            <Button Classes="ghost small" Content="Middle" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).AlignSelectionCommand}" CommandParameter="Middle" />
+                                            <Button Classes="ghost small" Content="Bottom" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).AlignSelectionCommand}" CommandParameter="Bottom" />
                                         </UniformGrid>
                                     </c:Field>
                                     <c:Field Header="Distribute">
                                         <UniformGrid Columns="2">
-                                            <Button Classes="ghost" Content="Across" FontSize="12" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).DistributeSelectionCommand}" CommandParameter="across" ToolTip.Tip="Even spacing left to right (3 or more)" />
-                                            <Button Classes="ghost" Content="Down" FontSize="12" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).DistributeSelectionCommand}" CommandParameter="down" ToolTip.Tip="Even spacing top to bottom (3 or more)" />
+                                            <Button Classes="ghost small" Content="Across" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).DistributeSelectionCommand}" CommandParameter="across" ToolTip.Tip="Even spacing left to right (3 or more)" />
+                                            <Button Classes="ghost small" Content="Down" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).DistributeSelectionCommand}" CommandParameter="down" ToolTip.Tip="Even spacing top to bottom (3 or more)" />
                                         </UniformGrid>
                                     </c:Field>
                                     <c:Field Header="Order" ToolTip.Tip="PgUp / PgDn, Shift: to the front / back">
                                         <UniformGrid Columns="4">
-                                            <Button Classes="ghost" Content="Front" FontSize="12" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).ReorderObjectsCommand}" CommandParameter="front" />
-                                            <Button Classes="ghost" Content="Raise" FontSize="12" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).ReorderObjectsCommand}" CommandParameter="raise" />
-                                            <Button Classes="ghost" Content="Lower" FontSize="12" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).ReorderObjectsCommand}" CommandParameter="lower" />
-                                            <Button Classes="ghost" Content="Back" FontSize="12" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).ReorderObjectsCommand}" CommandParameter="back" />
+                                            <Button Classes="ghost small" Content="Front" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).ReorderObjectsCommand}" CommandParameter="front" />
+                                            <Button Classes="ghost small" Content="Raise" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).ReorderObjectsCommand}" CommandParameter="raise" />
+                                            <Button Classes="ghost small" Content="Lower" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).ReorderObjectsCommand}" CommandParameter="lower" />
+                                            <Button Classes="ghost small" Content="Back" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).ReorderObjectsCommand}" CommandParameter="back" />
                                         </UniformGrid>
                                     </c:Field>
                                     <StackPanel Orientation="Horizontal" Spacing="4" Margin="0,8,0,0">
-                                        <Button Classes="ghost" Padding="6,4" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).DuplicateSelectionCommand}" ToolTip.Tip="Ctrl+D">
+                                        <Button Classes="small" Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).DuplicateSelectionCommand}" ToolTip.Tip="Ctrl+D">
                                             <TextBlock Text="Duplicate" />
                                         </Button>
-                                        <Button Classes="ghost" Padding="6,4" Command="{Binding DeleteCommand}" ToolTip.Tip="Del">
+                                        <Button Classes="small" Command="{Binding DeleteCommand}" ToolTip.Tip="Del">
                                             <StackPanel Orientation="Horizontal" Spacing="6">
                                                 <c:Icon Data="{StaticResource I.Trash}" />
                                                 <TextBlock Text="Delete" />
@@ -1123,24 +1226,30 @@
             <c:PanelResizer DockPanel.Dock="Right" Target="{Binding #PropertiesPanel}" Key="properties" />
 
             <!-- left tool windows: Project or Layers on top, Palette below -->
-            <Border Name="LeftPanel" DockPanel.Dock="Left" Width="280" Background="{StaticResource Panel}" BorderBrush="{StaticResource Bg}" BorderThickness="0,0,1,0"
+            <Border Name="LeftPanel" Classes="side-panel" DockPanel.Dock="Left" Width="280" BorderThickness="0,0,1,0"
                     IsVisible="{Binding ShowLeft}">
                 <Grid Name="LeftGrid" RowDefinitions="2*,Auto,3*">
                     <!-- Project -->
                     <DockPanel Name="ProjectPanel" IsVisible="{Binding ShowProject}">
-                        <Border DockPanel.Dock="Top" Height="36" Padding="12,0,6,0">
+                        <Border Classes="panel-header">
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
                                     <Button Classes="ghost" ToolTip.Tip="New…">
                                         <c:Icon Data="{StaticResource I.Plus}" />
                                         <Button.Flyout>
+                                            <!-- in the order of the sections below -->
                                             <MenuFlyout Placement="BottomEdgeAlignedRight">
-                                                <MenuItem Header="New map…" Command="{Binding NewMapCommand}" InputGesture="Ctrl+N" />
-                                                <MenuItem Header="Generate map…" Command="{Binding OpenGeneratorCommand}" />
-                                                <MenuItem Header="New terrain set" Command="{Binding NewTerrainSetCommand}" />
-                                                <MenuItem Header="New surface" Command="{Binding NewSurfaceCommand}" />
-                                                <MenuItem Header="New sprite…" Command="{Binding NewImageCommand}" CommandParameter="sprite" />
-                                                <MenuItem Header="New tileset…" Command="{Binding NewImageCommand}" CommandParameter="tileset" />
+                                                <MenuItem Header="New Map…" Command="{Binding NewMapCommand}" InputGesture="Ctrl+N" />
+                                                <MenuItem Header="Generate Map…" Command="{Binding OpenGeneratorCommand}" />
+                                                <MenuItem Header="New World…" Command="{Binding NewWorldCommand}" />
+                                                <Separator />
+                                                <MenuItem Header="New Terrain Set" Command="{Binding NewTerrainSetCommand}" />
+                                                <MenuItem Header="New Surface" Command="{Binding NewSurfaceCommand}" />
+                                                <Separator />
+                                                <MenuItem Header="New Tileset…" Command="{Binding NewImageCommand}" CommandParameter="tileset" />
+                                                <MenuItem Header="New Sprite…" Command="{Binding NewImageCommand}" CommandParameter="sprite" />
+                                                <Separator />
+                                                <MenuItem Header="Extract from File…" Command="{Binding ExtractFromFileCommand}" />
                                             </MenuFlyout>
                                         </Button.Flyout>
                                     </Button>
@@ -1165,6 +1274,14 @@
                                             <MenuItem Header="Paste" Command="{Binding PasteItemCommand}" CommandParameter="maps" IsEnabled="{Binding CanPaste}" />
                                         </ContextMenu>
                                     </c:Section.ContextMenu>
+                                    <StackPanel>
+                                    <StackPanel Spacing="6" Margin="0,0,0,4" IsVisible="{Binding !Maps.Count}">
+                                        <TextBlock Classes="help" Text="No maps yet." />
+                                        <WrapPanel>
+                                            <Button Classes="small" Content="New Map…" Command="{Binding NewMapCommand}" Margin="0,0,4,4" />
+                                            <Button Classes="small" Content="Generate Map…" Command="{Binding OpenGeneratorCommand}" Margin="0,0,4,4" />
+                                        </WrapPanel>
+                                    </StackPanel>
                                     <ItemsControl ItemsSource="{Binding Maps}" Margin="-8,-2,-8,-6">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="vm:MapEntry">
@@ -1196,6 +1313,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
+                                    </StackPanel>
                                 </c:Section>
                                 <c:Section Header="Worlds">
                                     <c:Section.ContextMenu>
@@ -1204,8 +1322,10 @@
                                         </ContextMenu>
                                     </c:Section.ContextMenu>
                                     <StackPanel>
-                                        <TextBlock Classes="faint" FontSize="12" Margin="0,0,0,4" IsVisible="{Binding !WorldEntries.Count}" TextWrapping="Wrap"
-                                                   Text="None yet: right-click here for New World, to lay maps out together." />
+                                        <StackPanel Spacing="6" Margin="0,0,0,4" IsVisible="{Binding !WorldEntries.Count}">
+                                            <TextBlock Classes="help" Text="A world lays maps out side by side, for games that stream them." />
+                                            <Button Classes="small" Content="New World…" Command="{Binding NewWorldCommand}" HorizontalAlignment="Left" />
+                                        </StackPanel>
                                         <ItemsControl ItemsSource="{Binding WorldEntries}" Margin="-8,-2,-8,-6">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate DataType="vm:WorldEntry">
@@ -1271,6 +1391,11 @@
                                             <MenuItem Header="New Surface" Command="{Binding NewSurfaceCommand}" />
                                         </ContextMenu>
                                     </c:Section.ContextMenu>
+                                    <StackPanel>
+                                    <StackPanel Spacing="6" Margin="0,0,0,4" IsVisible="{Binding !SurfaceEntries.Count}">
+                                        <TextBlock Classes="help" Text="A surface is a terrain look you draw yourself, in layers." />
+                                        <Button Classes="small" Content="New Surface" Command="{Binding NewSurfaceCommand}" HorizontalAlignment="Left" />
+                                    </StackPanel>
                                     <ItemsControl ItemsSource="{Binding SurfaceEntries}" Margin="-8,-2,-8,-6">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate DataType="vm:SurfaceEntry">
@@ -1297,6 +1422,7 @@
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
+                                    </StackPanel>
                                 </c:Section>
                                 <c:Section Header="Tilesets">
                                     <c:Section.ContextMenu>
@@ -1364,7 +1490,7 @@
                                                                 <Panel>
                                                                     <Image Source="{Binding Bitmap}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" />
                                                                     <Border Classes="anim-badge" IsVisible="{Binding IsAnimated}">
-                                                                        <c:Icon Data="{StaticResource I.Play}" Filled="True" Width="7" Height="7" Foreground="White" />
+                                                                        <c:Icon Data="{StaticResource I.Play}" Filled="True" Width="7" Height="7" />
                                                                     </Border>
                                                                 </Panel>
                                                     <Button.ContextMenu>
@@ -1400,7 +1526,7 @@
 
                     <!-- Layers -->
                     <DockPanel IsVisible="{Binding ShowLayers}">
-                        <Border DockPanel.Dock="Top" Height="36" Padding="12,0,6,0">
+                        <Border Classes="panel-header">
                             <DockPanel>
                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" IsEnabled="{Binding HasCurrentMap}">
                                     <Button Classes="ghost" ToolTip.Tip="Add layer">
@@ -1435,7 +1561,7 @@
                                 </StackPanel>
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <TextBlock Classes="panel-title" Text="Layers" />
-                                    <TextBlock Classes="dim" Text="{Binding CurrentMapName}" VerticalAlignment="Center" FontSize="12" TextTrimming="CharacterEllipsis" MaxWidth="140" />
+                                    <TextBlock Classes="dim small" Text="{Binding CurrentMapName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" MaxWidth="140" />
                                 </StackPanel>
                             </DockPanel>
                         </Border>
@@ -1445,13 +1571,21 @@
                                 ToolTip.Tip="Clicking a layer also takes you back to the map">
                             <StackPanel Orientation="Horizontal" Spacing="6">
                                 <c:Icon Data="{StaticResource I.Map}" Width="14" Height="14" />
-                                <TextBlock FontSize="12">
+                                <TextBlock Classes="small">
                                     <Run Text="Back to" Foreground="{StaticResource TextDim}" />
                                     <Run Text="{Binding CurrentMapName}" />
                                 </TextBlock>
                             </StackPanel>
                         </Button>
-                        <TextBlock DockPanel.Dock="Top" Classes="dim" Text="Open a map to see its layers." Margin="12,4" TextWrapping="Wrap" IsVisible="{Binding !HasCurrentMap}" />
+                        <!-- no map yet: the maps are in the Project window, which shares this slot -->
+                        <StackPanel DockPanel.Dock="Top" Classes="empty-state" IsVisible="{Binding !HasCurrentMap}">
+                            <TextBlock Text="Open a map to see its layers." />
+                            <WrapPanel>
+                                <Button Classes="small" Content="Show Project" Command="{Binding TogglePanelCommand}" CommandParameter="project" Margin="0,0,4,4"
+                                        ToolTip.Tip="The project's maps (Alt+1)" />
+                                <Button Classes="small" Content="New Map…" Command="{Binding NewMapCommand}" Margin="0,0,4,4" />
+                            </WrapPanel>
+                        </StackPanel>
                         <ListBox Name="LayerList" ItemsSource="{Binding CurrentMap.Layers}" SelectedItem="{Binding CurrentMap.SelectedLayer}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate DataType="vm:LayerItemViewModel">
@@ -1494,9 +1628,9 @@
                     <GridSplitter Grid.Row="1" Height="1" Name="LeftSplitter" ResizeDirection="Rows" Background="{StaticResource Line}" />
 
                     <!-- Palette -->
-                    <Panel Grid.Row="2" IsVisible="{Binding ShowPalette}">
+                    <Panel Grid.Row="2" IsVisible="{Binding ShowPalette}" ClipToBounds="True">
                     <DockPanel Name="ColorsPanel" IsVisible="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).HasImage}" DataContext="{Binding Pixel}" x:DataType="vm:PixelToolsViewModel">
-                        <Border DockPanel.Dock="Top" Height="36" Padding="12,0,6,0">
+                        <Border Classes="panel-header">
                             <DockPanel>
                                 <Button DockPanel.Dock="Right" Classes="ghost" Command="{Binding SwapColorsCommand}" ToolTip.Tip="Swap colours (X)">
                                     <c:Icon Data="{StaticResource I.Swap}" />
@@ -1508,9 +1642,9 @@
                             <StackPanel Margin="12,0,12,12" Spacing="10">
                                 <Grid ColumnDefinitions="Auto,*,Auto,*" ColumnSpacing="6">
                                     <Border Classes="swatch" Width="24" Height="24" Background="{Binding PrimaryBrush}" ToolTip.Tip="Primary (left button)" />
-                                    <TextBox Grid.Column="1" Text="{Binding PrimaryHex, UpdateSourceTrigger=LostFocus}" FontSize="12" />
+                                    <TextBox Grid.Column="1" Text="{Binding PrimaryHex, UpdateSourceTrigger=LostFocus}" FontSize="{StaticResource FontSize.Small}" />
                                     <Border Grid.Column="2" Classes="swatch" Width="24" Height="24" Background="{Binding SecondaryBrush}" ToolTip.Tip="Secondary (right button)" />
-                                    <TextBox Grid.Column="3" Text="{Binding SecondaryHex, UpdateSourceTrigger=LostFocus}" FontSize="12" />
+                                    <TextBox Grid.Column="3" Text="{Binding SecondaryHex, UpdateSourceTrigger=LostFocus}" FontSize="{StaticResource FontSize.Small}" />
                                 </Grid>
                                 <ColorSpectrum Color="{Binding PrimaryColor}" Components="SaturationValue" Shape="Box" Height="150" CornerRadius="6" />
                                 <ColorSlider Color="{Binding PrimaryColor}" ColorComponent="Component1" ColorModel="Hsva" IsPerceptive="False" ToolTip.Tip="Hue" />
@@ -1547,7 +1681,7 @@
                         </ScrollViewer>
                     </DockPanel>
                     <DockPanel Name="PalettePanel" IsVisible="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).ShowMapPalette}" DataContext="{Binding Palette}" x:DataType="vm:PaletteViewModel">
-                        <Border DockPanel.Dock="Top" Height="36" Padding="12,0,6,0">
+                        <Border Classes="panel-header">
                             <DockPanel>
                                 <ToggleButton DockPanel.Dock="Right" Classes="ghost" Name="CollisionToggle"
                                               IsChecked="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).ShowCollision}" IsVisible="{Binding !IsEmpty}"
@@ -1572,7 +1706,7 @@
                                         Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).EditTilesetCommand}" IsVisible="{Binding IsTiles}">
                                     <c:Icon Data="{StaticResource I.Pencil}" />
                                 </Button>
-                                <Button DockPanel.Dock="Right" Classes="ghost" ToolTip.Tip="New tileset…"
+                                <Button DockPanel.Dock="Right" Classes="ghost" ToolTip.Tip="New Tileset…"
                                         Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).NewImageCommand}" CommandParameter="tileset" IsVisible="{Binding IsTiles}">
                                     <c:Icon Data="{StaticResource I.Plus}" />
                                 </Button>
@@ -1580,7 +1714,7 @@
                                         Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).EditSpriteCommand}" IsVisible="{Binding IsObjects}">
                                     <c:Icon Data="{StaticResource I.Pencil}" />
                                 </Button>
-                                <Button DockPanel.Dock="Right" Classes="ghost" ToolTip.Tip="New sprite…"
+                                <Button DockPanel.Dock="Right" Classes="ghost" ToolTip.Tip="New Sprite…"
                                         Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).NewImageCommand}" CommandParameter="sprite" IsVisible="{Binding IsObjects}">
                                     <c:Icon Data="{StaticResource I.Plus}" />
                                 </Button>
@@ -1594,35 +1728,35 @@
                                 <TextBlock Classes="caption" Text="COLLISION" />
                                 <WrapPanel>
                                     <Button Classes="ghost" Command="{Binding SetCollisionCommand}" CommandParameter="none" ToolTip.Tip="Walkable: no collision" Padding="6,3">
-                                        <TextBlock Text="None" FontSize="12" />
+                                        <TextBlock Classes="small" Text="None" />
                                     </Button>
                                     <Button Classes="ghost" Command="{Binding SetCollisionCommand}" CommandParameter="solid" ToolTip.Tip="The whole tile blocks" Padding="6,3" IsVisible="{Binding IsTiles}">
-                                        <TextBlock Text="Solid" FontSize="12" />
+                                        <TextBlock Classes="small" Text="Solid" />
                                     </Button>
                                     <Button Classes="ghost mode" Classes.on="{Binding IsBoxMode}" Command="{Binding SetCollisionCommand}" CommandParameter="box" ToolTip.Tip="A box blocks (drag below to draw it)" Padding="6,3">
-                                        <TextBlock Text="Box" FontSize="12" />
+                                        <TextBlock Classes="small" Text="Box" />
                                     </Button>
                                     <Button Classes="ghost mode" Classes.on="{Binding IsCircleMode}" Command="{Binding SetCollisionCommand}" CommandParameter="circle" ToolTip.Tip="A circle blocks (drag below to draw it)" Padding="6,3">
-                                        <TextBlock Text="Circle" FontSize="12" />
+                                        <TextBlock Classes="small" Text="Circle" />
                                     </Button>
                                     <Button Classes="ghost mode" Classes.on="{Binding IsPolygonMode}" Command="{Binding SetCollisionCommand}" CommandParameter="polygon" ToolTip.Tip="Any outline: click its points below, click the first one to close it" Padding="6,3">
-                                        <TextBlock Text="Polygon" FontSize="12" />
+                                        <TextBlock Classes="small" Text="Polygon" />
                                     </Button>
                                     <Button Classes="ghost" Command="{Binding SetCollisionCommand}" CommandParameter="footprint" ToolTip.Tip="The bottom of the sprite blocks: trunks, posts, feet" Padding="6,3" IsVisible="{Binding IsObjects}">
-                                        <TextBlock Text="Footprint" FontSize="12" />
+                                        <TextBlock Classes="small" Text="Footprint" />
                                     </Button>
                                     <Button Classes="ghost" Command="{Binding SetCollisionCommand}" CommandParameter="walkable" ToolTip.Tip="Walkable even over water or other blocking ground: bridges, docks" Padding="6,3" IsVisible="{Binding IsTiles}">
-                                        <TextBlock Text="Walk over" FontSize="12" />
+                                        <TextBlock Classes="small" Text="Walk over" />
                                     </Button>
                                 </WrapPanel>
                                 <c:CollisionEditor Name="CollisionEditor" Height="150" Source="{Binding CollisionSource}" SourceRect="{Binding CollisionSourceRect}" Shape="{Binding CollisionShape}"
                                                    Mode="{Binding CollisionDrawMode}" Adding="{Binding CollisionAdding}" />
                                 <DockPanel>
-                                    <CheckBox DockPanel.Dock="Right" IsChecked="{Binding CollisionAdding}" Content="Add shapes" FontSize="12"
+                                    <CheckBox DockPanel.Dock="Right" IsChecked="{Binding CollisionAdding}" Content="Add shapes" FontSize="{StaticResource FontSize.Small}"
                                               ToolTip.Tip="New shapes join the ones there (Shift while drawing does the opposite). Right-click a shape to take it away." />
                                     <TextBlock Classes="faint" FontSize="11" Text="Shift adds · right-click removes" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                                 </DockPanel>
-                                <TextBlock Classes="dim" FontSize="12" Text="{Binding CollisionText}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Classes="dim small" Text="{Binding CollisionText}" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
 
@@ -1637,7 +1771,7 @@
                                         ToolTip.Tip="Open this terrain set in the terrain set editor, at the selected terrain (or double-click a terrain)">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <c:Icon Data="{StaticResource I.Terrain}" />
-                                        <TextBlock Text="Edit Terrain Set" FontSize="12" VerticalAlignment="Center" />
+                                        <TextBlock Classes="small" Text="Edit Terrain Set" VerticalAlignment="Center" />
                                     </StackPanel>
                                 </Button>
                                 <TextBlock Classes="caption" Text="{Binding TerrainSetName}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
@@ -1745,7 +1879,7 @@
                                         <Panel Width="52" Height="52" ToolTip.Tip="{Binding Name}" Background="Transparent">
                                             <Image Source="{Binding Bitmap}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" Margin="4" />
                                             <Border Classes="anim-badge" IsVisible="{Binding IsAnimated}">
-                                                <c:Icon Data="{StaticResource I.Play}" Filled="True" Width="7" Height="7" Foreground="White" />
+                                                <c:Icon Data="{StaticResource I.Play}" Filled="True" Width="7" Height="7" />
                                             </Border>
                                         </Panel>
                                     </DataTemplate>
@@ -1774,11 +1908,11 @@
                             <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="2" Margin="12,0,12,6">
                                 <Button Classes="ghost mode" Classes.on="{Binding PlaceSprites}" Command="{Binding SetPlaceTilesCommand}" CommandParameter="sprites"
                                         ToolTip.Tip="Place sprites (images of an image library)">
-                                    <TextBlock Text="Sprites" FontSize="12" />
+                                    <TextBlock Classes="small" Text="Sprites" />
                                 </Button>
                                 <Button Classes="ghost mode" Name="PlaceTilesButton" Classes.on="{Binding PlaceTiles}" Command="{Binding SetPlaceTilesCommand}" CommandParameter="tiles"
                                         ToolTip.Tip="Place tiles of a tileset as objects: select one tile or a block (a tree, a house) and click">
-                                    <TextBlock Text="Tiles" FontSize="12" />
+                                    <TextBlock Classes="small" Text="Tiles" />
                                 </Button>
                             </StackPanel>
                             <DockPanel IsVisible="{Binding PlaceTiles}">
@@ -1827,7 +1961,7 @@
                                         <Panel Width="52" Height="52" ToolTip.Tip="{Binding Name}" Background="Transparent">
                                             <Image Source="{Binding Bitmap}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" Margin="4" />
                                             <Border Classes="anim-badge" IsVisible="{Binding IsAnimated}">
-                                                <c:Icon Data="{StaticResource I.Play}" Filled="True" Width="7" Height="7" Foreground="White" />
+                                                <c:Icon Data="{StaticResource I.Play}" Filled="True" Width="7" Height="7" />
                                             </Border>
                                         </Panel>
                                     </DataTemplate>
@@ -1865,7 +1999,7 @@
                             </Grid>
                             <StackPanel Spacing="4">
                                 <TextBlock Classes="caption" Text="TEMPLATES" />
-                                <TextBlock Classes="faint" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding !HasTemplates}"
+                                <TextBlock Classes="help" IsVisible="{Binding !HasTemplates}"
                                            Text="Select an object and press Save as template in Properties: place copies with N, and update them all at once." />
                                 <ItemsControl ItemsSource="{Binding Templates}">
                                     <ItemsControl.ItemsPanel>
@@ -1886,7 +2020,7 @@
 
             <!-- editor area -->
             <Grid RowDefinitions="Auto,*">
-                <Border Height="36" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" IsVisible="{Binding HasDocument}">
+                <Border Height="{StaticResource PanelHeaderHeight}" BorderBrush="{StaticResource Line}" BorderThickness="0,0,0,1" IsVisible="{Binding HasDocument}">
                     <ListBox Name="EditorTabs" Classes="tabs" ItemsSource="{Binding Documents}" SelectedItem="{Binding ActiveDocument}">
                         <ListBox.ItemsPanel>
                             <ItemsPanelTemplate>
@@ -1984,7 +2118,7 @@
                     <!-- what the active tool does, out of the way at the bottom -->
                     <Border Classes="float hint" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12,12,240,12" Padding="10,5"
                             IsVisible="{Binding HasTab}">
-                        <TextBlock Classes="dim" Text="{Binding ToolHint}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                        <TextBlock Classes="dim small" Text="{Binding ToolHint}" TextTrimming="CharacterEllipsis" />
                     </Border>
 
                     <!-- floating view controls -->
@@ -2033,7 +2167,7 @@
                                 </Panel>
                             </Button>
                             <Border Classes="vsep" Margin="4,6" />
-                            <TextBlock Text="{Binding ZoomText}" VerticalAlignment="Center" MinWidth="44" TextAlignment="Center" FontSize="12" />
+                            <TextBlock Classes="small" Text="{Binding ZoomText}" VerticalAlignment="Center" MinWidth="44" TextAlignment="Center" />
                             <Button Classes="ghost" Command="{Binding FitCommand}" ToolTip.Tip="Fit map (Home)">
                                 <c:Icon Data="{StaticResource I.Fit}" />
                             </Button>
@@ -2064,7 +2198,7 @@
                                 <Button Classes="ghost tool" Classes.on="{Binding Pixel.IsPointer}" Command="{Binding Pixel.SetToolCommand}" CommandParameter="Pointer" ToolTip.Tip="Pointer (V): click a tile to select it. Never paints; Esc comes back here">
                                     <c:Icon Data="{StaticResource I.Select}" />
                                 </Button>
-                                <Border Height="1" Background="{StaticResource Line}" Margin="4,3" />
+                                <Border Classes="hsep" />
                                 <Button Classes="ghost tool" Classes.on="{Binding Pixel.IsPencil}" Command="{Binding Pixel.SetToolCommand}" CommandParameter="Pencil" ToolTip.Tip="Pencil (B)">
                                     <c:Icon Data="{StaticResource I.Pencil}" />
                                 </Button>
@@ -2077,7 +2211,7 @@
                                 <Button Classes="ghost tool" Classes.on="{Binding Pixel.IsPicker}" Command="{Binding Pixel.SetToolCommand}" CommandParameter="Picker" ToolTip.Tip="Colour picker (I, or Alt+click)">
                                     <c:Icon Data="{StaticResource I.Picker}" />
                                 </Button>
-                                <Border Height="1" Background="{StaticResource Line}" Margin="4,3" />
+                                <Border Classes="hsep" />
                                 <Button Classes="ghost tool" Classes.on="{Binding Pixel.IsLine}" Command="{Binding Pixel.SetToolCommand}" CommandParameter="Line" ToolTip.Tip="Line (L)">
                                     <c:Icon Data="{StaticResource I.Line}" />
                                 </Button>
@@ -2087,11 +2221,11 @@
                                 <Button Classes="ghost tool" Classes.on="{Binding Pixel.IsEllipse}" Command="{Binding Pixel.SetToolCommand}" CommandParameter="Ellipse" ToolTip.Tip="Ellipse (O)">
                                     <c:Icon Data="{StaticResource I.Ellipse}" />
                                 </Button>
-                                <Border Height="1" Background="{StaticResource Line}" Margin="4,3" />
+                                <Border Classes="hsep" />
                                 <Button Classes="ghost tool" Classes.on="{Binding Pixel.IsSelect}" Command="{Binding Pixel.SetToolCommand}" CommandParameter="Select" ToolTip.Tip="Select / move pixels (M)">
                                     <c:Icon Data="{StaticResource I.Marquee}" />
                                 </Button>
-                                <Border Height="1" Background="{StaticResource Line}" Margin="4,3" />
+                                <Border Classes="hsep" />
                                 <!-- primary / secondary colour -->
                                 <Panel Width="30" Height="34" ToolTip.Tip="Primary and secondary colour (X swaps)">
                                     <Border Width="18" Height="18" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,1,1" CornerRadius="3"
@@ -2114,12 +2248,14 @@
                                     <CheckBox IsChecked="{Binding Pixel.FillShapes}" Content="Filled" />
                                     <Border Classes="vsep" Margin="4,6" />
                                 </StackPanel>
-                                <ToggleButton Classes="ghost" IsChecked="{Binding Pixel.Mirror}" ToolTip.Tip="Mirror drawing across the tile's centre (N)" Padding="6,4">
-                                    <StackPanel Orientation="Horizontal" Spacing="6">
-                                        <c:Icon Data="{StaticResource I.Mirror}" />
-                                        <TextBlock Text="Mirror" />
-                                    </StackPanel>
-                                </ToggleButton>
+                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                    <c:Icon Data="{StaticResource I.Mirror}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                    <TextBlock Classes="dim" Text="Mirror" VerticalAlignment="Center" Margin="0,0,4,0" />
+                                    <ToggleButton Classes="ghost" IsChecked="{Binding Pixel.MirrorX}" Content="X" Padding="8,4"
+                                                  ToolTip.Tip="Mirror X: drawing is copied left to right across the tile's centre (N)" />
+                                    <ToggleButton Classes="ghost" IsChecked="{Binding Pixel.MirrorY}" Content="Y" Padding="8,4"
+                                                  ToolTip.Tip="Mirror Y: drawing is copied top to bottom across the tile's centre (Shift+N)" />
+                                </StackPanel>
                                 <ToggleButton Classes="ghost" IsChecked="{Binding ActiveImage.Seamless}" ToolTip.Tip="Seamless: strokes wrap around the tile so it repeats without seams (W)" Padding="6,4">
                                     <StackPanel Orientation="Horizontal" Spacing="6">
                                         <c:Icon Data="{StaticResource I.Seamless}" />
@@ -2127,7 +2263,7 @@
                                     </StackPanel>
                                 </ToggleButton>
                                 <Border Classes="vsep" Margin="4,6" />
-                                <TextBlock Classes="dim" Text="{Binding Pixel.Hint}" VerticalAlignment="Center" FontSize="12" MaxWidth="420" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Classes="dim small" Text="{Binding Pixel.Hint}" VerticalAlignment="Center" MaxWidth="420" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
                         </Border>
 
@@ -2203,7 +2339,7 @@
                                     <c:Icon Data="{StaticResource I.Grid}" />
                                 </ToggleButton>
                                 <Border Classes="vsep" Margin="4,6" />
-                                <TextBlock Text="{Binding ZoomText}" VerticalAlignment="Center" MinWidth="44" TextAlignment="Center" FontSize="12" />
+                                <TextBlock Classes="small" Text="{Binding ZoomText}" VerticalAlignment="Center" MinWidth="44" TextAlignment="Center" />
                                 <Button Classes="ghost" Command="{Binding FitCommand}" ToolTip.Tip="Fit image (Home)">
                                     <c:Icon Data="{StaticResource I.Fit}" />
                                 </Button>
@@ -2211,19 +2347,110 @@
                         </Border>
                     </Panel>
 
-                    <!-- nothing open -->
-                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14" IsVisible="{Binding !HasDocument}">
-                        <TextBlock Classes="h2" Text="Nothing open" HorizontalAlignment="Center" />
-                        <TextBlock Classes="dim" Text="Pick a map or an image in the Project window, or start something new." HorizontalAlignment="Center" />
-                        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
-                            <Button Classes="primary" Content="New map…" Command="{Binding NewMapCommand}" />
-                            <Button Content="New sprite…" Command="{Binding NewImageCommand}" CommandParameter="sprite" />
-                            <Button Content="New tileset…" Command="{Binding NewImageCommand}" CommandParameter="tileset" />
-                            <Button Content="Project settings" Command="{Binding ShowSettingsCommand}" CommandParameter="{x:Null}" />
-                        </StackPanel>
-                        <TextBlock Classes="faint" FontSize="12" HorizontalAlignment="Center"
-                                   Text="Ctrl+N new map · Ctrl+S save · Ctrl+E export · Alt+1/2/3/4 tool windows" />
-                    </StackPanel>
+                    <!-- nothing open: a start page for the project, its maps one click away and the ways to begin -->
+                    <ScrollViewer IsVisible="{Binding !HasDocument}" HorizontalScrollBarVisibility="Disabled">
+                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center" Margin="32" MaxWidth="820"
+                              ColumnDefinitions="*,40,*" RowDefinitions="Auto,Auto,Auto">
+                            <StackPanel Grid.ColumnSpan="3" Spacing="4" Margin="10,0,0,24">
+                                <TextBlock Classes="h1" Text="{Binding ProjectName}" />
+                                <TextBlock Classes="dim" Text="Open a map to work on, or start something new." />
+                            </StackPanel>
+
+                            <!-- the project's maps -->
+                            <DockPanel Grid.Row="1" MinWidth="260">
+                                <TextBlock DockPanel.Dock="Top" Classes="caption" Text="MAPS" Margin="10,0,0,6" />
+                                <TextBlock DockPanel.Dock="Top" Classes="help" Margin="10,0" IsVisible="{Binding !Maps.Count}"
+                                           Text="No maps yet. Make a blank one, or generate one from terrain and rules." />
+                                <ScrollViewer MaxHeight="420" HorizontalScrollBarVisibility="Disabled">
+                                    <ItemsControl ItemsSource="{Binding Maps}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate DataType="vm:MapEntry">
+                                                <Button Classes="action-row" Command="{Binding Main.OpenItemCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding Path}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                                        <c:Icon Data="{StaticResource I.Map}" />
+                                                        <TextBlock Text="{Binding Name}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </DockPanel>
+
+                            <!-- ways to begin -->
+                            <StackPanel Grid.Row="1" Grid.Column="2" MinWidth="300">
+                                <TextBlock Classes="caption" Text="START" Margin="10,0,0,6" />
+                                <Button Classes="action-row" Command="{Binding NewMapCommand}">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Classes="small" Text="Ctrl+N" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        <c:Icon DockPanel.Dock="Left" Data="{StaticResource I.Map}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                        <StackPanel>
+                                            <TextBlock Text="New Map…" />
+                                            <TextBlock Classes="small" Text="A blank map with ground to paint on" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                                <Button Classes="action-row" Command="{Binding OpenGeneratorCommand}">
+                                    <DockPanel>
+                                        <c:Icon DockPanel.Dock="Left" Data="{StaticResource I.Generate}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                        <StackPanel>
+                                            <TextBlock Text="Generate Map…" />
+                                            <TextBlock Classes="small" Text="A whole map from terrain and rules, previewed live" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                                <Button Classes="action-row" Command="{Binding ExtractFromFileCommand}">
+                                    <DockPanel>
+                                        <c:Icon DockPanel.Dock="Left" Data="{StaticResource I.Extract}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                        <StackPanel>
+                                            <TextBlock Text="Extract from File…" />
+                                            <TextBlock Classes="small" Text="Cut sprites, tiles and textures out of a sheet" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                                <Button Classes="action-row" Command="{Binding NewTerrainSetCommand}">
+                                    <DockPanel>
+                                        <c:Icon DockPanel.Dock="Left" Data="{StaticResource I.Terrain}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                        <StackPanel>
+                                            <TextBlock Text="New Terrain Set" />
+                                            <TextBlock Classes="small" Text="Terrains that blend where they meet" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                                <Button Classes="action-row" Command="{Binding NewImageCommand}" CommandParameter="tileset">
+                                    <DockPanel>
+                                        <c:Icon DockPanel.Dock="Left" Data="{StaticResource I.Tiles}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                        <StackPanel>
+                                            <TextBlock Text="New Tileset…" />
+                                            <TextBlock Classes="small" Text="Draw tiles in the pixel editor" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                                <Button Classes="action-row" Command="{Binding NewImageCommand}" CommandParameter="sprite">
+                                    <DockPanel>
+                                        <c:Icon DockPanel.Dock="Left" Data="{StaticResource I.Sprite}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                        <StackPanel>
+                                            <TextBlock Text="New Sprite…" />
+                                            <TextBlock Classes="small" Text="Draw a sprite, still or animated" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                                <Button Classes="action-row" Command="{Binding ShowSettingsCommand}" CommandParameter="{x:Null}">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Classes="small" Text="Ctrl+Alt+S" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        <c:Icon DockPanel.Dock="Left" Data="{StaticResource I.Settings}" Margin="0,0,12,0" VerticalAlignment="Center" />
+                                        <StackPanel>
+                                            <TextBlock Text="Project Settings…" />
+                                            <TextBlock Classes="small" Text="Tilesets, image libraries, export profiles" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                            </StackPanel>
+
+                            <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Classes="help" HorizontalAlignment="Center" TextAlignment="Center" Margin="0,28,0,0"
+                                       Text="Shift twice: Search Everywhere · Ctrl+S save · Ctrl+E export · Alt+1 to 4: tool windows" />
+                        </Grid>
+                    </ScrollViewer>
                 </Panel>
             </Grid>
         </DockPanel>
@@ -2243,7 +2470,7 @@
                                     <TextBlock Classes="caption" Text="2.0" />
                                 </StackPanel>
                             </StackPanel>
-                            <TextBlock DockPanel.Dock="Bottom" Classes="faint" FontSize="12" TextWrapping="Wrap"
+                            <TextBlock DockPanel.Dock="Bottom" Classes="help"
                                        Text="Any folder can be a project. TileSharp keeps its settings in tilesharp.project at the folder's root." />
                             <TextBlock Classes="dim" TextWrapping="Wrap" Margin="0,24,0,0" LineHeight="20"
                                        Text="A map editor for games: blended terrain, tile layers, objects and custom properties, maps that wrap around on either axis, and exports to PNG, JSON or Tiled." />
@@ -2254,7 +2481,7 @@
                             <Button Classes="primary" Command="{Binding NewProjectCommand}" Padding="14,6">
                                 <StackPanel Orientation="Horizontal" Spacing="8">
                                     <c:Icon Data="{StaticResource I.Plus}" />
-                                    <TextBlock Text="New Project…" Foreground="White" />
+                                    <TextBlock Text="New Project…" />
                                 </StackPanel>
                             </Button>
                             <Button Command="{Binding OpenFolderCommand}" Padding="14,6">
@@ -2264,19 +2491,30 @@
                                 </StackPanel>
                             </Button>
                         </StackPanel>
-                        <TextBlock DockPanel.Dock="Top" Classes="caption" Text="RECENT PROJECTS" Margin="0,0,0,6" IsVisible="{Binding HasRecent}" />
-                        <TextBlock DockPanel.Dock="Bottom" Classes="dim" Text="{Binding Status}" TextWrapping="Wrap" />
-                        <TextBlock DockPanel.Dock="Top" Classes="dim" TextWrapping="Wrap" IsVisible="{Binding IsBrowser}"
+                        <TextBlock DockPanel.Dock="Bottom" Classes="dim small" Text="{Binding Status}" TextWrapping="Wrap" />
+                        <TextBlock DockPanel.Dock="Top" Classes="help" IsVisible="{Binding IsBrowser}" Margin="0,0,0,12"
                                    Text="In the browser, opening folders needs Chrome or Edge." />
-                        <ListBox Name="RecentList" ItemsSource="{Binding RecentProjects}" Margin="-4,0">
+                        <TextBlock DockPanel.Dock="Top" Classes="caption" Text="RECENT PROJECTS" Margin="0,0,0,6" IsVisible="{Binding HasRecent}" />
+                        <!-- first run: what to do -->
+                        <StackPanel DockPanel.Dock="Top" Spacing="10" IsVisible="{Binding !HasRecent}">
+                            <TextBlock Classes="h2" Text="Start with a project" />
+                            <TextBlock Classes="dim" TextWrapping="Wrap" LineHeight="20"
+                                       Text="New Project makes a folder with everything a map needs. Pick the Starter template for a small village of tiles, terrain, props and animations to explore, or Empty to begin from scratch." />
+                            <TextBlock Classes="dim" TextWrapping="Wrap" LineHeight="20"
+                                       Text="Already have art or a project? Open its folder: TileSharp works in place." />
+                        </StackPanel>
+                        <ListBox Name="RecentList" ItemsSource="{Binding RecentProjects}" Margin="-4,0" IsVisible="{Binding HasRecent}">
                             <ListBox.ItemTemplate>
                                 <DataTemplate x:DataType="x:String">
-                                    <Button Classes="ghost" HorizontalAlignment="Stretch" HorizontalContentAlignment="Left" Padding="4,6"
-                                            Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).OpenRecentCommand}" CommandParameter="{Binding}">
-                                        <StackPanel Orientation="Horizontal" Spacing="10">
-                                            <c:Icon Data="{StaticResource I.Folder}" />
-                                            <TextBlock Text="{Binding}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
-                                        </StackPanel>
+                                    <Button Classes="action-row" Padding="6,5"
+                                            Command="{Binding $parent[v:MainView].((vm:MainViewModel)DataContext).OpenRecentCommand}" CommandParameter="{Binding}" ToolTip.Tip="{Binding}">
+                                        <DockPanel>
+                                            <c:Icon DockPanel.Dock="Left" Data="{StaticResource I.Folder}" Margin="0,0,10,0" VerticalAlignment="Center" />
+                                            <StackPanel>
+                                                <TextBlock Text="{Binding Converter={x:Static v:MainView.FolderName}}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="small" Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                        </DockPanel>
                                     </Button>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
@@ -2287,7 +2525,7 @@
         </Grid>
 
         <!-- busy -->
-        <Border IsVisible="{Binding IsBusy}" Background="#55000000">
+        <Border IsVisible="{Binding IsBusy}" Background="{StaticResource BusyScrim}">
             <Border Classes="dialog" Padding="24,16" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel Orientation="Horizontal" Spacing="12">
                     <ProgressBar IsIndeterminate="True" Width="120" VerticalAlignment="Center" />

@@ -23,7 +23,7 @@
                     </Grid>
                 </c:Field>
                 <c:Field Header="Frames">
-                    <TextBlock Classes="dim" FontSize="12" Text="{Binding FramesText}" TextWrapping="Wrap" />
+                    <TextBlock Classes="dim small" Text="{Binding FramesText}" TextWrapping="Wrap" />
                 </c:Field>
 
                 <TextBlock Classes="caption" Text="WHERE" Margin="0,10,0,2" />
@@ -39,7 +39,7 @@
                         <TextBlock Grid.Column="1" Classes="dim" Text="px (999: all of it)" VerticalAlignment="Center" />
                     </Grid>
                 </c:Field>
-                <TextBlock Classes="faint" FontSize="12" TextWrapping="Wrap" Margin="0,2,0,0"
+                <TextBlock Classes="help" Margin="0,2,0,0"
                            Text="Inside counts up from 0 at the edge, outside counts down from -1. Within a cell the distance reaches about half a cell." />
 
                 <TextBlock Classes="caption" Text="HOW" Margin="0,10,0,2" />
@@ -47,11 +47,11 @@
                     <StackPanel Orientation="Horizontal" Spacing="2">
                         <Button Classes="ghost mode" Classes.on="{Binding IsRepeat}" Command="{Binding SetLayoutCommand}" CommandParameter="Repeat"
                                 ToolTip.Tip="Repeated like a texture: draw it so it tiles (the pixel editor's Seamless mode helps)">
-                            <TextBlock Text="Repeated" FontSize="12" />
+                            <TextBlock Classes="small" Text="Repeated" />
                         </Button>
                         <Button Classes="ghost mode" Classes.on="{Binding IsScatter}" Command="{Binding SetLayoutCommand}" CommandParameter="Scatter"
                                 ToolTip.Tip="Copies strewn at random spots, each at its own point in its animation">
-                            <TextBlock Text="Scattered" FontSize="12" />
+                            <TextBlock Classes="small" Text="Scattered" />
                         </Button>
                     </StackPanel>
                 </c:Field>

@@ -92,14 +92,18 @@ public sealed partial class PixelToolsViewModel : ViewModelBase
 	}
 
 	[ObservableProperty] private int _brushSize = 1;
-	[ObservableProperty] private bool _mirror;
+	/// <summary>Mirrors drawing left to right across the tile's (or image's) centre.</summary>
+	[ObservableProperty] private bool _mirrorX;
+	/// <summary>Mirrors drawing top to bottom across the tile's (or image's) centre.</summary>
+	[ObservableProperty] private bool _mirrorY;
 	[ObservableProperty] private bool _fillShapes;
 	[ObservableProperty] private Rgba _primary = new(24, 20, 37);
 	[ObservableProperty] private Rgba _secondary = Rgba.Transparent;
 
 	partial void OnPrimaryChanged(Rgba value) => RaiseColors();
 	partial void OnSecondaryChanged(Rgba value) => RaiseColors();
-	partial void OnMirrorChanged(bool value) => _main.ActiveImage?.NotifyChanged();
+	partial void OnMirrorXChanged(bool value) => _main.ActiveImage?.NotifyChanged();
+	partial void OnMirrorYChanged(bool value) => _main.ActiveImage?.NotifyChanged();
 	partial void OnBrushSizeChanged(int value) => _main.ActiveImage?.NotifyChanged();
 
 	void RaiseColors()

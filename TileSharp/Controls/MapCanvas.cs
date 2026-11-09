@@ -375,8 +375,8 @@ public sealed class MapCanvas : Control
 		return _checker;
 	}
 
-	/// <summary>Time per frame spent rendering chunks; the rest follow in the next frames.</summary>
-	static readonly TimeSpan ChunkBudget = TimeSpan.FromMilliseconds(12);
+	/// <summary>Time per frame spent rendering chunks (leaving room for the rest of a 60 fps frame); the rest follow in the next frames.</summary>
+	static readonly TimeSpan ChunkBudget = TimeSpan.FromMilliseconds(8);
 
 	/// <summary>Draws each visible copy of the map from the chunk cache, cropping the last row/column at the map edge.</summary>
 	/// <summary>Showing more chunks than this (or cells under a pixel) switches to the one-pixel-per-cell overview.</summary>
@@ -397,27 +397,35 @@ public sealed class MapCanvas : Control
 			return;
 		}
 		// each band (layers scrolling alike) bottom up, a parallax band drawn where it has scrolled to
-		var visible = new List<(double x, double y, int band, int cx, int cy)>();
-		foreach (var band in ed.Bands)
+		List<(double x, double y, int band, int cx, int cy)> ChunksIn(Rect area)
 		{
-			var (sx, sy) = band.Moves ? ed.BandShift(band, Center.X, Center.Y) : (0, 0);
-			var shift = new Vector(Math.Round(sx), Math.Round(sy));
-			var bandView = view.Translate(-shift);
-			foreach (var copy in Copies(bandView, 0))
+			var found = new List<(double x, double y, int band, int cx, int cy)>();
+			foreach (var band in ed.Bands)
 			{
-				int cx0 = Math.Max(0, (int)Math.Floor((bandView.Left - copy.X) / cp)), cx1 = Math.Min(ed.ChunksX - 1, (int)Math.Floor((bandView.Right - copy.X) / cp));
-				int cy0 = Math.Max(0, (int)Math.Floor((bandView.Top - copy.Y) / cp)), cy1 = Math.Min(ed.ChunksY - 1, (int)Math.Floor((bandView.Bottom - copy.Y) / cp));
-				for (int cy = cy0; cy <= cy1; cy++)
-					for (int cx = cx0; cx <= cx1; cx++)
-						visible.Add((copy.X + cx * cp + shift.X, copy.Y + cy * cp + shift.Y, band.Index, cx, cy));
+				var (sx, sy) = band.Moves ? ed.BandShift(band, Center.X, Center.Y) : (0, 0);
+				var shift = new Vector(Math.Round(sx), Math.Round(sy));
+				var bandView = area.Translate(-shift);
+				foreach (var copy in Copies(bandView, 0))
+				{
+					int cx0 = Math.Max(0, (int)Math.Floor((bandView.Left - copy.X) / cp)), cx1 = Math.Min(ed.ChunksX - 1, (int)Math.Floor((bandView.Right - copy.X) / cp));
+					int cy0 = Math.Max(0, (int)Math.Floor((bandView.Top - copy.Y) / cp)), cy1 = Math.Min(ed.ChunksY - 1, (int)Math.Floor((bandView.Bottom - copy.Y) / cp));
+					for (int cy = cy0; cy <= cy1; cy++)
+						for (int cx = cx0; cx <= cx1; cx++)
+							found.Add((copy.X + cx * cp + shift.X, copy.Y + cy * cp + shift.Y, band.Index, cx, cy));
+				}
 			}
+			return found;
 		}
+		var visible = ChunksIn(view);
 
-		// bring chunks up to date, nearest the pointer (or the view centre) first
+		// bring chunks up to date, nearest the pointer (or the view centre) first; then a ring just
+		// outside the view, so moving it finds them ready
 		var focus = _mouseInside ? _mouseWorld : Center;
-		var wanted = visible.OrderBy(v => Math.Abs(v.x + cp / 2.0 - focus.X) + Math.Abs(v.y + cp / 2.0 - focus.Y)).Select(v => (v.band, v.cx, v.cy)).ToList();
+		double Distance(double x, double y) => Math.Abs(x + cp / 2.0 - focus.X) + Math.Abs(y + cp / 2.0 - focus.Y);
+		var wanted = visible.OrderBy(v => Distance(v.x, v.y)).Select(v => (v.band, v.cx, v.cy)).ToList();
 		_visibleChunks = wanted;
-		if (ed.RenderPending(wanted, ChunkBudget, _vm?.AnimationTime ?? 0))
+		var ahead = ChunksIn(view.Inflate(cp)).OrderBy(v => Distance(v.x, v.y)).Select(v => (v.band, v.cx, v.cy));
+		if (ed.RenderPending(wanted, ChunkBudget, _vm?.AnimationTime ?? 0, ahead))
 			Avalonia.Threading.Dispatcher.UIThread.Post(InvalidateVisual, Avalonia.Threading.DispatcherPriority.Background);
 
 		foreach (var (x, y, band, cx, cy) in visible)

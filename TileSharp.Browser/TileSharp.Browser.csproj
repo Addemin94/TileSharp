@@ -3,7 +3,9 @@
     <TargetFramework>net10.0-browser</TargetFramework>
     <OutputType>Exe</OutputType>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
-    
+    <!-- published builds are compiled ahead of time to WebAssembly: the map renderer runs about ten times faster than
+         interpreted .NET (what `dotnet run` gives), which is the difference between a few frames a second and 60 -->
+    <RunAOTCompilation Condition="'$(Configuration)' == 'Release'">true</RunAOTCompilation>
   </PropertyGroup>
 
   <ItemGroup>

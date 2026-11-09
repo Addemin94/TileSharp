@@ -10,7 +10,7 @@
         <c:Section Header="Pattern" IsVisible="{Binding HasSlot}">
             <StackPanel Spacing="6">
                 <TextBlock Text="{Binding SlotTitle}" TextWrapping="Wrap" FontWeight="SemiBold" />
-                <TextBlock Classes="dim" Text="{Binding SlotSource}" TextWrapping="Wrap" FontSize="12" />
+                <TextBlock Classes="dim small" Text="{Binding SlotSource}" TextWrapping="Wrap" />
                 <ItemsControl ItemsSource="{Binding SelectedTiles}" IsVisible="{Binding SlotIsStatic}">
                     <ItemsControl.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -35,9 +35,9 @@
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
-                <TextBlock Classes="faint" FontSize="12" TextWrapping="Wrap"
+                <TextBlock Classes="help"
                            Text="Click a tile in the browser below to use it here; Ctrl+click adds a variant. Several tiles are variants, one picked per cell." />
-                <Button Classes="ghost" Command="{Binding MakeAutomaticCommand}" IsVisible="{Binding SlotIsStatic}" HorizontalAlignment="Left" Padding="8,4">
+                <Button Classes="small" Command="{Binding MakeAutomaticCommand}" IsVisible="{Binding SlotIsStatic}" HorizontalAlignment="Left">
                     <TextBlock Text="Make Automatic" />
                 </Button>
             </StackPanel>
@@ -68,7 +68,7 @@
                             </Button>
                         </Grid>
                     </c:Field>
-                    <TextBlock Classes="faint" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding HasSurface}" Margin="0,2,0,4"
+                    <TextBlock Classes="help" IsVisible="{Binding HasSurface}" Margin="0,2,0,4"
                                Text="{Binding SurfaceText}" />
                     <v:TerrainLookEditor />
 
@@ -89,7 +89,7 @@
                                 <c:Icon Data="{StaticResource I.ArrowUp}" />
                             </Button>
                         </StackPanel>
-                        <TextBlock Text="{Binding OrderText}" TextWrapping="Wrap" VerticalAlignment="Center" FontSize="12" />
+                        <TextBlock Classes="small" Text="{Binding OrderText}" TextWrapping="Wrap" VerticalAlignment="Center" />
                     </DockPanel>
             </StackPanel>
         </c:Section>

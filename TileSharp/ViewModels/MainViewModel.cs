@@ -36,6 +36,10 @@ public partial class MainViewModel : ViewModelBase
 			: "";
 		Redraw?.Invoke();
 	}
+
+	[RelayCommand]
+	void ToggleCollision() => ShowCollision = !ShowCollision;
+
 	[ObservableProperty] private ExportProfile? _selectedProfile;
 	[ObservableProperty] private bool _isBusy;
 	[ObservableProperty] private bool _playAnimations = true;
@@ -314,7 +318,7 @@ public partial class MainViewModel : ViewModelBase
 		Remember(value);
 		OnPropertyChanged(nameof(IsAwayFromMap));
 		Pixel.RefreshImageColors();
-		foreach (var n in new[] { nameof(ActiveTab), nameof(ActiveImage), nameof(ActiveExtract), nameof(ActiveGenerator), nameof(ActiveTerrainSet), nameof(ActiveSurface), nameof(HasSurface), nameof(HasTab), nameof(HasImage), nameof(HasExtract), nameof(HasGenerator), nameof(HasTerrainSet), nameof(HasDocument), nameof(ShowMapPalette), nameof(HasNonMapDocument), nameof(ActiveAutomap), nameof(HasAutomap), nameof(ActiveWorld), nameof(HasWorld) })
+		foreach (var n in new[] { nameof(ActiveTab), nameof(ActiveImage), nameof(ActiveExtract), nameof(ActiveGenerator), nameof(ActiveTerrainSet), nameof(ActiveSurface), nameof(HasSurface), nameof(HasTab), nameof(HasImage), nameof(HasExtract), nameof(HasGenerator), nameof(HasTerrainSet), nameof(HasDocument), nameof(ShowMapPalette), nameof(HasNonMapDocument), nameof(ActiveAutomap), nameof(HasAutomap), nameof(ActiveWorld), nameof(HasWorld), nameof(HasOwnSidePanel), nameof(HasProperties), nameof(ShowPropertiesPanel) })
 			OnPropertyChanged(n);
 		ActiveAutomap?.Refresh();
 		// like Rider's "autoscroll from source": the open file is selected in the Project window
@@ -355,6 +359,13 @@ public partial class MainViewModel : ViewModelBase
 
 	public bool ShowLeft => ShowProject || ShowLayers || ShowPalette;
 	public bool ShowLeftTop => ShowProject || ShowLayers;
+
+	/// <summary>Views that keep their settings in a side panel of their own: Extract, Generate, World and Automapping.</summary>
+	public bool HasOwnSidePanel => HasExtract || HasGenerator || HasWorld || HasAutomap;
+	/// <summary>Properties has something to show: a map, an image, a terrain set or a surface is open.</summary>
+	public bool HasProperties => HasDocument && !HasOwnSidePanel;
+	/// <summary>Properties shows while it's on and has something to show; it comes back with the next map or image.</summary>
+	public bool ShowPropertiesPanel => ShowProperties && HasProperties;
 
 	[RelayCommand]
 	void TogglePanel(string name)
@@ -496,6 +507,8 @@ public partial class MainViewModel : ViewModelBase
 			return;
 		foreach (var p in Session.Maps)
 			Maps.Add(new MapEntry(this, p));
+		foreach (var world in Documents.OfType<WorldTabViewModel>())
+			world.RefreshCandidates();
 	}
 
 	public void RefreshProfiles()

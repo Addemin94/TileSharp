@@ -259,11 +259,16 @@ public sealed class MapEditor
 			_chunks.Remove(key);
 	}
 
+	/// <summary>Picture and pixel buffers for rendering chunks, reused so panning and animations don't churn big arrays.</summary>
+	readonly System.Collections.Concurrent.ConcurrentBag<(Image32 image, byte[] bgra)> _buffers = new();
+
 	/// <summary>
 	/// Renders missing or out-of-date chunks among <paramref name="wanted"/> (in order of priority),
-	/// in parallel batches, until <paramref name="budget"/> runs out. Returns true when some are still left.
+	/// in parallel batches, until <paramref name="budget"/> runs out; then the never rendered ones among
+	/// <paramref name="ahead"/> (just outside the view, so panning finds them ready). Returns true when some are still left.
 	/// </summary>
-	public bool RenderPending(IEnumerable<(int band, int x, int y)> wanted, TimeSpan budget, long time = 0)
+	public bool RenderPending(IEnumerable<(int band, int x, int y)> wanted, TimeSpan budget, long time = 0,
+		IEnumerable<(int band, int x, int y)>? ahead = null)
 	{
 		_useClock++;
 		var todo = new List<(int band, int x, int y)>();
@@ -272,16 +277,21 @@ public sealed class MapEditor
 			if (band < _bands.Count && TryChunkKey(cx, cy, out var key) && seen.Add((band, key.x, key.y))
 			    && (!_chunks.TryGetValue((band, key.x, key.y), out var e) || e.Dirty))
 				todo.Add((band, key.x, key.y));
+		foreach (var (band, cx, cy) in ahead ?? [])
+			if (band < _bands.Count && TryChunkKey(cx, cy, out var key) && seen.Add((band, key.x, key.y))
+			    && !_chunks.ContainsKey((band, key.x, key.y)))
+				todo.Add((band, key.x, key.y));
 		if (todo.Count == 0)
 			return false;
 
 		var clock = System.Diagnostics.Stopwatch.StartNew();
-		int batch = Math.Max(2, Environment.ProcessorCount);
+		// one chunk at a time on a single thread (the browser), so a frame overruns its budget by one chunk at most
+		int batch = Math.Max(1, Environment.ProcessorCount);
 		int done = 0;
 		while (done < todo.Count && (done == 0 || clock.Elapsed < budget))
 		{
 			var slice = todo.Skip(done).Take(batch).ToArray();
-			var pixels = new byte[slice.Length][];
+			var buffers = new (Image32 image, byte[] bgra)[slice.Length];
 			var animations = new (object, int)[slice.Length][];
 			// the map is only read here, and the UI thread waits, so nothing edits it meanwhile
 			Parallel.For(0, slice.Length, i =>
@@ -298,16 +308,25 @@ public sealed class MapEditor
 					Layers = band.Layers != null ? band.Layers.Contains : null,
 					Fade = highlight != null ? l => l.IsIn(highlight) ? 1f : FadedOpacity : null,
 				};
-				var img = new Image32(ChunkPixels, ChunkPixels);
-				Renderer.Render(img, slice[i].x * ChunkPixels, slice[i].y * ChunkPixels, options);
-				pixels[i] = AssetStore.ToPremultipliedBgra(img);
+				if (_buffers.TryTake(out var buffer))
+					Array.Clear(buffer.image.Pixels);
+				else
+					buffer = (new Image32(ChunkPixels, ChunkPixels), new byte[ChunkPixels * ChunkPixels * 4]);
+				Renderer.Render(buffer.image, slice[i].x * ChunkPixels, slice[i].y * ChunkPixels, options);
+				AssetStore.ToPremultipliedBgra(buffer.image, buffer.bgra);
+				buffers[i] = buffer;
 				animations[i] = seen.Select(kv => (kv.Key, kv.Value)).ToArray();
 			});
 			for (int i = 0; i < slice.Length; i++)
 			{
 				if (!_chunks.TryGetValue(slice[i], out var e))
 					_chunks[slice[i]] = e = new ChunkEntry();
-				e.Bitmap = AssetStore.ToBitmap(ChunkPixels, ChunkPixels, pixels[i]);
+				// a chunk drawn again (edits, animations) keeps its bitmap
+				if (e.Bitmap != null)
+					AssetStore.CopyInto(e.Bitmap, buffers[i].bgra);
+				else
+					e.Bitmap = AssetStore.ToBitmap(ChunkPixels, ChunkPixels, buffers[i].bgra);
+				_buffers.Add(buffers[i]);
 				e.Dirty = false;
 				e.Animations = animations[i];
 				e.LastUsed = _useClock;

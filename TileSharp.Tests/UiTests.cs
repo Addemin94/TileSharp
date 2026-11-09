@@ -328,7 +328,7 @@ public class UiTests
 
 		// pencil stroke with mirror on: drawn on the left, mirrored on the right
 		vm.Pixel.Primary = red;
-		vm.Pixel.Mirror = true;
+		vm.Pixel.MirrorX = true;
 		vm.Pixel.Tool = PixelTool.Pencil;
 		window.MouseMove(Screen(1, 2));
 		window.MouseDown(Screen(1, 2), MouseButton.Left);
@@ -336,7 +336,105 @@ public class UiTests
 		window.MouseUp(Screen(1, 8), MouseButton.Left);
 		Assert.Equal(red, sprite.Doc.Image.Get(1, 5));
 		Assert.Equal(red, sprite.Doc.Image.Get(10, 5)); // mirror of x = 1 in a 12 px image
-		vm.Pixel.Mirror = false;
+
+		// Mirror Y copies top to bottom; with both on, one dot lands in all four corners
+		var green = new Rgba(99, 199, 77);
+		vm.Pixel.Primary = green;
+		vm.Pixel.MirrorX = false;
+		vm.Pixel.MirrorY = true;
+		window.MouseMove(Screen(4, 1));
+		window.MouseDown(Screen(4, 1), MouseButton.Left);
+		window.MouseUp(Screen(4, 1), MouseButton.Left);
+		Assert.Equal(green, sprite.Doc.Image.Get(4, 1));
+		Assert.Equal(green, sprite.Doc.Image.Get(4, 14)); // mirror of y = 1 in a 16 px image
+		Assert.NotEqual(green, sprite.Doc.Image.Get(7, 1));
+		vm.Pixel.MirrorX = true;
+		window.MouseMove(Screen(2, 3));
+		window.MouseDown(Screen(2, 3), MouseButton.Left);
+		window.MouseUp(Screen(2, 3), MouseButton.Left);
+		Assert.All(new[] { (2, 3), (9, 3), (2, 12), (9, 12) }, p => Assert.Equal(green, sprite.Doc.Image.Get(p.Item1, p.Item2)));
+		vm.UndoCommand.Execute(null);
+		vm.UndoCommand.Execute(null);
+		Assert.Equal(0, sprite.Doc.Image.Get(4, 14).A);
+		vm.Pixel.Primary = red;
+		vm.Pixel.MirrorX = false;
+		vm.Pixel.MirrorY = false;
+
+		// a reference picture behind the pixels: shown, never part of the image
+		var reference = new Image32(40, 30);
+		for (int i = 0; i < 40 * 30; i++)
+			reference.Set(i % 40, i / 40, new Rgba(40, 90, (byte)(i % 40 * 6), 255));
+		var before = (byte[])sprite.Doc.Image.Pixels.Clone();
+		await sprite.SetReferenceAsync("sketch.png", Png.Encode(reference));
+		Assert.True(sprite.HasReference);
+		sprite.ReferencePercent = 70;
+		sprite.ReferenceScale = 150;
+		sprite.ReferenceX = 3;
+		sprite.ReferenceY = -2;
+		await Settle();
+		Directory.CreateDirectory(Shots);
+		window.CaptureRenderedFrame()?.Save(Path.Combine(Shots, "125_pixel_reference.png"));
+		Assert.Equal(before, sprite.Doc.Image.Pixels);
+
+		// remembered per image, in a dot folder asset lists never see: opening the image again brings it back
+		await sprite.SaveReferenceAsync();
+		Assert.True(File.Exists(Path.Combine(ws, ".tilesharp", "references", "references.json")));
+		var again = new ImageTabViewModel(vm, vm.Session!, sprite.Path, Png.Decode(Png.Encode(sprite.Doc.Image)));
+		await again.LoadReferenceAsync();
+		Assert.True(again.HasReference);
+		Assert.Equal(("sketch.png", 70.0, 150.0, 3.0, -2.0), (again.ReferenceName, again.ReferencePercent, again.ReferenceScale, again.ReferenceX, again.ReferenceY));
+		again.ResetReferencePlacementCommand.Execute(null);
+		Assert.Equal((100.0, 0.0, 0.0), (again.ReferenceScale, again.ReferenceX, again.ReferenceY));
+		Assert.Equal(new PixelSize(40, 30), again.Reference!.PixelSize);
+		Assert.DoesNotContain(await vm.Session!.Workspace.FindFilesAsync(".png"), p => p.Contains("references"));
+
+		// on the canvas, Ctrl+drag moves it and Ctrl+wheel zooms it; neither paints nor zooms the canvas
+		var unpainted = (byte[])sprite.Doc.Image.Pixels.Clone();
+		double canvasZoom = pixel.Zoom, refX = sprite.ReferenceX, refY = sprite.ReferenceY, refScale = sprite.ReferenceScale;
+		window.MouseMove(Screen(5, 5), RawInputModifiers.Control);
+		window.MouseDown(Screen(5, 5), MouseButton.Left, RawInputModifiers.Control);
+		window.MouseMove(Screen(7, 6), RawInputModifiers.Control);
+		window.MouseUp(Screen(7, 6), MouseButton.Left, RawInputModifiers.Control);
+		Assert.Equal((refX + 2, refY + 1), (sprite.ReferenceX, sprite.ReferenceY));
+		window.MouseWheel(Screen(7, 6), new Vector(0, 1), RawInputModifiers.Control);
+		Assert.True(sprite.ReferenceScale > refScale);
+		Assert.Equal(canvasZoom, pixel.Zoom);
+		Assert.Equal(unpainted, sprite.Doc.Image.Pixels);
+
+		// the picker takes the reference's colour where nothing is drawn, the drawn pixel elsewhere
+		var plain = new Image32(40, 30);
+		var sky = new Rgba(120, 180, 230);
+		for (int i = 0; i < 40 * 30; i++)
+			plain.Set(i % 40, i / 40, sky);
+		await sprite.SetReferenceAsync("sky.png", Png.Encode(plain)); // fitted: rows 3.5 to 12.5 of the 16
+		sprite.ReferencePercent = 30;
+		var keepTool = vm.Pixel.Tool;
+		vm.Pixel.Tool = PixelTool.Picker;
+		void Pick(int x, int y)
+		{
+			window.MouseMove(Screen(x, y));
+			window.MouseDown(Screen(x, y), MouseButton.Left);
+			window.MouseUp(Screen(x, y), MouseButton.Left);
+		}
+		Pick(6, 8);
+		Assert.Equal(sky, vm.Pixel.Primary); // its own colour, not faded
+		Pick(1, 5);
+		Assert.Equal(red, vm.Pixel.Primary);
+		Pick(6, 0);
+		Assert.Equal(0, vm.Pixel.Primary.A); // no reference there: the empty pixel
+		sprite.ShowReference = false;
+		Pick(6, 8);
+		Assert.Equal(0, vm.Pixel.Primary.A);
+		vm.Pixel.Tool = keepTool;
+		vm.Pixel.Primary = red;
+
+		// removing it forgets it
+		await sprite.ClearReferenceCommand.ExecuteAsync(null);
+		Assert.False(sprite.HasReference);
+		var gone = new ImageTabViewModel(vm, vm.Session!, sprite.Path, Png.Decode(Png.Encode(sprite.Doc.Image)));
+		await gone.LoadReferenceAsync();
+		Assert.False(gone.HasReference);
+		Assert.Empty(Directory.GetFiles(Path.Combine(ws, ".tilesharp", "references"), "*.png"));
 
 		// filled rectangle with the secondary colour (right button)
 		vm.Pixel.Secondary = new Rgba(254, 174, 52);

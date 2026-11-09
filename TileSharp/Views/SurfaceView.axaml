@@ -11,13 +11,13 @@
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                     <TextBlock Classes="dim" Text="edge" VerticalAlignment="Center" />
                     <Button Classes="ghost mode" Classes.on="{Binding IsOrganic}" Command="{Binding SetPreviewShapeCommand}" CommandParameter="Organic">
-                        <TextBlock Text="Organic" FontSize="12" />
+                        <TextBlock Classes="small" Text="Organic" />
                     </Button>
                     <Button Classes="ghost mode" Classes.on="{Binding IsSmooth}" Command="{Binding SetPreviewShapeCommand}" CommandParameter="Smooth">
-                        <TextBlock Text="Smooth" FontSize="12" />
+                        <TextBlock Classes="small" Text="Smooth" />
                     </Button>
                     <Button Classes="ghost mode" Classes.on="{Binding IsBlocky}" Command="{Binding SetPreviewShapeCommand}" CommandParameter="Blocky">
-                        <TextBlock Text="Blocky" FontSize="12" />
+                        <TextBlock Classes="small" Text="Blocky" />
                     </Button>
                     <TextBlock Classes="dim" Text="over" VerticalAlignment="Center" Margin="10,0,0,0" />
                     <ComboBox ItemsSource="{Binding Backdrops}" SelectedItem="{Binding Backdrop}" MinWidth="170">
@@ -68,7 +68,7 @@
                                     <Button Classes="ghost" Padding="8,3" Command="{Binding DrawCommand}" ToolTip.Tip="Draw it in the pixel editor (a blank image is made if it has none)">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
                                             <c:Icon Data="{StaticResource I.Pencil}" />
-                                            <TextBlock Text="Draw" FontSize="12" VerticalAlignment="Center" />
+                                            <TextBlock Classes="small" Text="Draw" VerticalAlignment="Center" />
                                         </StackPanel>
                                     </Button>
                                     <Button Classes="ghost" Command="{Binding MoveCommand}" CommandParameter="up" ToolTip.Tip="Up: drawn over more layers">
@@ -91,19 +91,19 @@
                                     <Border Background="{StaticResource Panel}" CornerRadius="4" />
                                     <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" Margin="3" />
                                     <Border Classes="anim-badge" IsVisible="{Binding IsAnimated}">
-                                        <c:Icon Data="{StaticResource I.Play}" Filled="True" Width="7" Height="7" Foreground="White" />
+                                        <c:Icon Data="{StaticResource I.Play}" Filled="True" Width="7" Height="7" />
                                     </Border>
                                 </Panel>
                                 <StackPanel VerticalAlignment="Center" Spacing="2">
                                     <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
-                                    <TextBlock Classes="dim" FontSize="12" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="dim small" Text="{Binding Summary}" TextTrimming="CharacterEllipsis" />
                                 </StackPanel>
                             </DockPanel>
                         </Button>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
-            <TextBlock Classes="faint" FontSize="12" TextWrapping="Wrap"
+            <TextBlock Classes="help"
                        Text="Layers are drawn bottom to top (the list shows the top one first). Where a layer shows is a distance from the terrain's edge: 0 is the edge, inside counts up, outside down, so a band of 0 to 2 hugs the edge on the inside and -3 to -1 lies on the land just outside." />
 
             <!-- who uses it -->

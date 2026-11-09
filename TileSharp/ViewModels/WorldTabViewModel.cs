@@ -23,7 +23,7 @@ public sealed class WorldMapItem(WorldMap entry, string name, int width, int hei
 	public int Height => height;
 	public int CellSize => cellSize;
 	public Bitmap? Picture => picture;
-	public string SizeText => $"{width} × {height} px at {X}, {Y}";
+	public string SizeText => $"{width} × {height} px";
 }
 
 /// <summary>A project map not in the world yet, for adding.</summary>
@@ -60,6 +60,8 @@ public sealed partial class WorldTabViewModel : DocumentViewModel
 			OnPropertyChanged(nameof(IsDirty));
 			Revision++;
 			OnPropertyChanged(nameof(SelectedText));
+			OnPropertyChanged(nameof(SelectedX));
+			OnPropertyChanged(nameof(SelectedY));
 			main.OnTabChanged(this);
 		};
 	}
@@ -92,10 +94,38 @@ public sealed partial class WorldTabViewModel : DocumentViewModel
 	public string SelectedText => Selected?.SizeText ?? "";
 	public bool HasCandidates => Candidates.Count > 0;
 
+	/// <summary>The selected map's place in the world (pixels); typing one moves it there, one undo step.</summary>
+	public int SelectedX
+	{
+		get => Selected?.X ?? 0;
+		set => MoveSelected(value, SelectedY);
+	}
+
+	public int SelectedY
+	{
+		get => Selected?.Y ?? 0;
+		set => MoveSelected(SelectedX, value);
+	}
+
+	void MoveSelected(int x, int y)
+	{
+		if (Selected is not { } item || (item.X, item.Y) == (x, y))
+			return;
+		var from = (item.X, item.Y);
+		_undo.Execute(new ActionCommand($"Move {item.Name}", () => (item.X, item.Y) = (x, y), () => (item.X, item.Y) = from));
+	}
+
+	/// <summary>Draws the maps with their sprites and props (maps too big to draw cell by cell show only the ground).</summary>
+	[ObservableProperty] private bool _showProps = true;
+
+	partial void OnShowPropsChanged(bool value) => _ = LoadAsync();
+
 	partial void OnSelectedChanged(WorldMapItem? value)
 	{
 		OnPropertyChanged(nameof(HasSelected));
 		OnPropertyChanged(nameof(SelectedText));
+		OnPropertyChanged(nameof(SelectedX));
+		OnPropertyChanged(nameof(SelectedY));
 	}
 
 	/// <summary>Reads the world's maps (open ones as they are now) and draws their pictures.</summary>
@@ -107,11 +137,17 @@ public sealed partial class WorldTabViewModel : DocumentViewModel
 			if (await ItemAsync(entry) is { } item)
 				Maps.Add(item);
 		Selected = Maps.FirstOrDefault(m => m.Path == selected);
+		RefreshCandidates();
+		Revision++;
+	}
+
+	/// <summary>Lists the project's maps not in the world yet (again after maps are added, renamed or deleted).</summary>
+	public void RefreshCandidates()
+	{
 		Candidates.Clear();
 		foreach (var path in Session.Maps.Where(p => World.Maps.All(m => m.Path != p)).OrderBy(p => p, StringComparer.OrdinalIgnoreCase))
 			Candidates.Add(new WorldCandidate(this, path));
 		OnPropertyChanged(nameof(HasCandidates));
-		Revision++;
 	}
 
 	async Task<WorldMapItem?> ItemAsync(WorldMap entry)
@@ -128,7 +164,9 @@ public sealed partial class WorldTabViewModel : DocumentViewModel
 		await Session.Assets.EnsureAsync(AssetStore.PathsFor(doc, Session.Project));
 		var renderer = new MapRenderer(doc, Session.Project, Session.Assets);
 		// small maps are drawn as they are, big ones one pixel per cell
-		var image = (long)doc.PixelWidth * doc.PixelHeight <= 2048L * 2048 ? renderer.RenderMap() : renderer.RenderOverview();
+		var image = (long)doc.PixelWidth * doc.PixelHeight <= 2048L * 2048
+			? renderer.RenderMap(new Core.Rendering.RenderOptions { IncludeObjects = ShowProps })
+			: renderer.RenderOverview();
 		return new WorldMapItem(entry, doc.Name, doc.PixelWidth, doc.PixelHeight, doc.TileSize, AssetStore.ToBitmap(image));
 	}
 

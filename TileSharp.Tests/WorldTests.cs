@@ -115,5 +115,44 @@ public class WorldTests
 		var tiledWorld = await File.ReadAllTextAsync(Path.Combine(root, "export", "tiled", "overworld.world"));
 		Assert.Contains("\"fileName\": \"village.tmj\"", tiledWorld);
 		Assert.Contains($"\"y\": {y}", tiledWorld);
+
+		// a place typed in moves the selected map, one undo step
+		world.Selected = copy;
+		world.SelectedX = 1000;
+		world.SelectedY = -48;
+		Assert.Equal((1000, -48), (copy.X, copy.Y));
+		vm.UndoCommand.Execute(null);
+		Assert.Equal((1000, y), (copy.X, copy.Y));
+		Assert.Equal(1000, world.SelectedX);
+
+		// a map made while the world is open is offered at once
+		await vm.DuplicateItemCommand.ExecuteAsync(vm.Maps.First());
+		await Settle();
+		Assert.Equal(3, vm.Maps.Count);
+		Assert.Contains(world.Candidates, c => vm.Maps.Any(m => m.Path == c.Path));
+
+		// props are drawn, and can be hidden
+		vm.ActiveDocument = world;
+		var village = world.Maps.Single(m => m.Path == "maps/village.tsmap");
+		var withProps = Pixels(village.Picture!);
+		world.ShowProps = false;
+		await Settle();
+		Assert.NotEqual(withProps, Pixels(world.Maps.Single(m => m.Path == "maps/village.tsmap").Picture!));
+	}
+
+	static byte[] Pixels(Avalonia.Media.Imaging.Bitmap bmp)
+	{
+		var size = bmp.PixelSize;
+		var bytes = new byte[size.Width * size.Height * 4];
+		var handle = System.Runtime.InteropServices.GCHandle.Alloc(bytes, System.Runtime.InteropServices.GCHandleType.Pinned);
+		try
+		{
+			bmp.CopyPixels(new PixelRect(size), handle.AddrOfPinnedObject(), bytes.Length, size.Width * 4);
+		}
+		finally
+		{
+			handle.Free();
+		}
+		return bytes;
 	}
 }

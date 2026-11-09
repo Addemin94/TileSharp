@@ -420,6 +420,7 @@ public partial class MainViewModel
 			s.MarkChanged();
 			await s.SaveAsync();
 		}
+		await Services.ReferenceStore.MoveAsync(s.Workspace, from, to);
 
 		if (Documents.OfType<ImageTabViewModel>().FirstOrDefault(t => t.Path == from) is { } imageTab)
 			imageTab.Rename(to);

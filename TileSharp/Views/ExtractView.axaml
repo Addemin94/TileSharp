@@ -8,167 +8,179 @@
     <!-- the Extract view: a sheet on the left, what to make of it on the right -->
     <DockPanel>
         <!-- ============================ output ============================ -->
-        <Border Name="SidePanel" DockPanel.Dock="Right" Width="330" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
-            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-                <StackPanel DataContext="{Binding ActiveExtract}" x:DataType="vm:ExtractTabViewModel" Margin="14,12" Spacing="10">
-                    <TextBlock Classes="caption" Text="MAKE" />
-                    <Border Background="{StaticResource Bg}" CornerRadius="6" Padding="3">
-                        <UniformGrid Columns="4">
-                            <Button Classes="ghost mode" Classes.on="{Binding IsSpriteMode}" Command="{Binding SetModeCommand}" CommandParameter="Sprite"
-                                    HorizontalAlignment="Stretch" ToolTip.Tip="Sprites for an image library: one per area, or all together as one">
-                                <StackPanel Spacing="2">
-                                    <c:Icon Data="{StaticResource I.Sprite}" HorizontalAlignment="Center" />
-                                    <TextBlock Text="Sprites" FontSize="11" HorizontalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <Button Classes="ghost mode" Classes.on="{Binding IsAnimationMode}" Command="{Binding SetModeCommand}" CommandParameter="Animation"
-                                    HorizontalAlignment="Stretch" ToolTip.Tip="An animated sprite: the areas are its frames, in order">
-                                <StackPanel Spacing="2">
-                                    <c:Icon Data="{StaticResource I.Film}" HorizontalAlignment="Center" />
-                                    <TextBlock Text="Animation" FontSize="11" HorizontalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <Button Classes="ghost mode" Classes.on="{Binding IsTextureMode}" Command="{Binding SetModeCommand}" CommandParameter="Texture"
-                                    HorizontalAlignment="Stretch" ToolTip.Tip="A tileable terrain texture, optionally added to a terrain set">
-                                <StackPanel Spacing="2">
-                                    <c:Icon Data="{StaticResource I.Terrain}" HorizontalAlignment="Center" />
-                                    <TextBlock Text="Texture" FontSize="11" HorizontalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                            <Button Classes="ghost mode" Classes.on="{Binding IsTilesetMode}" Command="{Binding SetModeCommand}" CommandParameter="Tileset"
-                                    HorizontalAlignment="Stretch" ToolTip.Tip="A new tileset from the grid cells, packed without gaps">
-                                <StackPanel Spacing="2">
-                                    <c:Icon Data="{StaticResource I.Tiles}" HorizontalAlignment="Center" />
-                                    <TextBlock Text="Tileset" FontSize="11" HorizontalAlignment="Center" />
-                                </StackPanel>
-                            </Button>
-                        </UniformGrid>
-                    </Border>
-
-                    <StackPanel Spacing="0">
-                        <c:Field Header="Name">
-                            <TextBox Text="{Binding Name}" />
-                        </c:Field>
-                        <c:Field Header="Library" IsVisible="{Binding !IsTextureMode}">
-                            <Panel>
-                                <ComboBox ItemsSource="{Binding Libraries}" SelectedItem="{Binding Library}" HorizontalAlignment="Stretch" IsVisible="{Binding HasLibraries}">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate DataType="model:SpriteLibrary">
-                                            <TextBlock Text="{Binding Name}" />
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                                <TextBlock Classes="dim" Text="No image libraries yet" IsVisible="{Binding !HasLibraries}" VerticalAlignment="Center" />
-                            </Panel>
-                        </c:Field>
-
-                        <!-- sprites -->
-                        <StackPanel IsVisible="{Binding IsSpriteMode}" Spacing="6" Margin="0,4,0,0">
-                            <CheckBox IsChecked="{Binding Separate}" Content="One sprite per area" ToolTip.Tip="Off: all the areas together become one sprite (e.g. a tree made of several cells)" />
-                            <CheckBox IsChecked="{Binding Trim}" Content="Trim transparent edges" />
-                        </StackPanel>
-                        <!-- animation -->
-                        <StackPanel IsVisible="{Binding IsAnimationMode}">
-                            <c:Field Header="Frame (ms)">
-                                <TextBox Text="{Binding FrameDuration, UpdateSourceTrigger=LostFocus}" ToolTip.Tip="How long each frame shows; fine-tune frames later in the pixel editor's timeline" />
-                            </c:Field>
-                        </StackPanel>
-                        <!-- texture -->
-                        <StackPanel IsVisible="{Binding IsTextureMode}" Spacing="6">
-                            <c:Field Header="Folder">
-                                <TextBox Text="{Binding TextureFolder}" />
-                            </c:Field>
-                            <DockPanel>
-                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding AddAsTerrain}" Content="Add terrain to" Margin="0,0,8,0" />
-                                <ComboBox ItemsSource="{Binding TerrainSets}" SelectedItem="{Binding TerrainSet}" HorizontalAlignment="Stretch" IsEnabled="{Binding AddAsTerrain}">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate DataType="model:TerrainSet">
-                                            <TextBlock Text="{Binding Name}" />
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
-                            </DockPanel>
-                        </StackPanel>
-                        <!-- tileset -->
-                        <StackPanel IsVisible="{Binding IsTilesetMode}" Spacing="6">
-                            <c:Field Header="Folder">
-                                <TextBox Text="{Binding TilesetFolder}" />
-                            </c:Field>
-                            <CheckBox IsChecked="{Binding SkipEmptyTiles}" Content="Leave out empty cells" />
-                        </StackPanel>
+        <Border Name="SidePanel" Classes="side-panel" DockPanel.Dock="Right" Width="330" BorderThickness="1,0,0,0">
+            <DockPanel DataContext="{Binding ActiveExtract}" x:DataType="vm:ExtractTabViewModel">
+                <Border Classes="panel-header divided">
+                    <TextBlock Classes="panel-title" Text="Extract" />
+                </Border>
+                <!-- the action stays in reach, with what the last run wrote under it -->
+                <Border Classes="panel-footer">
+                    <StackPanel Spacing="8">
+                        <TextBlock Classes="small" Text="{Binding OutputText}" TextWrapping="Wrap" />
+                        <Button Classes="primary" Command="{Binding ExtractCommand}" IsEnabled="{Binding CanExtract}" ToolTip.Tip="Write the files (Ctrl+Enter)">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <c:Icon Data="{StaticResource I.Extract}" />
+                                <TextBlock Text="Extract" />
+                            </StackPanel>
+                        </Button>
+                        <ScrollViewer MaxHeight="150" HorizontalScrollBarVisibility="Disabled" IsVisible="{Binding HasResults}">
+                            <ItemsControl ItemsSource="{Binding Results}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate DataType="vm:ExtractResult">
+                                        <DockPanel Margin="0,2">
+                                            <Button DockPanel.Dock="Right" Classes="ghost" ToolTip.Tip="Open in the pixel editor"
+                                                    Command="{Binding $parent[ItemsControl].((vm:ExtractTabViewModel)DataContext).OpenResultCommand}" CommandParameter="{Binding}">
+                                                <c:Icon Data="{StaticResource I.Pencil}" />
+                                            </Button>
+                                            <c:Icon DockPanel.Dock="Left" Data="{StaticResource I.Check}" Foreground="{StaticResource Success}" Margin="0,0,6,0" VerticalAlignment="Center" />
+                                            <StackPanel VerticalAlignment="Center">
+                                                <TextBlock Classes="small" Text="{Binding Path}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Classes="caption" Text="{Binding Description}" />
+                                            </StackPanel>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
                     </StackPanel>
-
-                    <!-- preview -->
-                    <Border Height="190" CornerRadius="6" ClipToBounds="True" BorderBrush="{StaticResource Line}" BorderThickness="1" Background="{StaticResource Bg}">
-                        <Panel>
-                            <Image Source="{Binding PreviewBitmap}" Stretch="Uniform" StretchDirection="Both" Margin="8" RenderOptions.BitmapInterpolationMode="None"
-                                   IsVisible="{Binding !IsAnimationMode}" />
-                            <c:AnimatedPreview Source="{Binding PreviewBitmap}" Frames="{Binding PreviewFrames}" Durations="{Binding PreviewDurations}"
-                                               Revision="{Binding PreviewRevision}" Margin="8" IsVisible="{Binding IsAnimationMode}" />
-                        </Panel>
-                    </Border>
-                    <TextBlock Classes="dim" Text="{Binding PreviewNote}" TextWrapping="Wrap" FontSize="12" />
-                    <TextBlock Text="{Binding OutputText}" TextWrapping="Wrap" />
-                    <Button Classes="primary" Command="{Binding ExtractCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="10,6"
-                            IsEnabled="{Binding CanExtract}">
-                        <StackPanel Orientation="Horizontal" Spacing="6">
-                            <c:Icon Data="{StaticResource I.Extract}" Foreground="White" />
-                            <TextBlock Text="Extract" Foreground="White" />
-                        </StackPanel>
-                    </Button>
-
-                    <!-- what the last extraction wrote -->
-                    <ItemsControl ItemsSource="{Binding Results}" IsVisible="{Binding HasResults}">
-                        <ItemsControl.ItemTemplate>
-                            <DataTemplate DataType="vm:ExtractResult">
-                                <DockPanel Margin="0,2">
-                                    <Button DockPanel.Dock="Right" Classes="ghost" ToolTip.Tip="Open in the pixel editor"
-                                            Command="{Binding $parent[ItemsControl].((vm:ExtractTabViewModel)DataContext).OpenResultCommand}" CommandParameter="{Binding}">
-                                        <c:Icon Data="{StaticResource I.Pencil}" />
-                                    </Button>
-                                    <c:Icon DockPanel.Dock="Left" Data="{StaticResource I.Check}" Foreground="{StaticResource Success}" Margin="0,0,6,0" VerticalAlignment="Center" />
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" FontSize="12" />
-                                        <TextBlock Classes="dim" Text="{Binding Description}" FontSize="11" />
+                </Border>
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel Margin="{StaticResource PanelPadding}" Spacing="10">
+                        <TextBlock Classes="caption" Text="MAKE" />
+                        <Border Classes="well" Padding="3">
+                            <UniformGrid Columns="4">
+                                <Button Classes="ghost mode" Classes.on="{Binding IsSpriteMode}" Command="{Binding SetModeCommand}" CommandParameter="Sprite"
+                                        HorizontalAlignment="Stretch" ToolTip.Tip="Sprites for an image library: one per area, or all together as one">
+                                    <StackPanel Spacing="2">
+                                        <c:Icon Data="{StaticResource I.Sprite}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Sprites" FontSize="11" HorizontalAlignment="Center" />
                                     </StackPanel>
-                                </DockPanel>
-                            </DataTemplate>
-                        </ItemsControl.ItemTemplate>
-                    </ItemsControl>
+                                </Button>
+                                <Button Classes="ghost mode" Classes.on="{Binding IsAnimationMode}" Command="{Binding SetModeCommand}" CommandParameter="Animation"
+                                        HorizontalAlignment="Stretch" ToolTip.Tip="An animated sprite: the areas are its frames, in order">
+                                    <StackPanel Spacing="2">
+                                        <c:Icon Data="{StaticResource I.Film}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Animation" FontSize="11" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="ghost mode" Classes.on="{Binding IsTextureMode}" Command="{Binding SetModeCommand}" CommandParameter="Texture"
+                                        HorizontalAlignment="Stretch" ToolTip.Tip="A tileable terrain texture, optionally added to a terrain set">
+                                    <StackPanel Spacing="2">
+                                        <c:Icon Data="{StaticResource I.Terrain}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Texture" FontSize="11" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Classes="ghost mode" Classes.on="{Binding IsTilesetMode}" Command="{Binding SetModeCommand}" CommandParameter="Tileset"
+                                        HorizontalAlignment="Stretch" ToolTip.Tip="A new tileset from the grid cells, packed without gaps">
+                                    <StackPanel Spacing="2">
+                                        <c:Icon Data="{StaticResource I.Tiles}" HorizontalAlignment="Center" />
+                                        <TextBlock Text="Tileset" FontSize="11" HorizontalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </UniformGrid>
+                        </Border>
 
-                    <!-- the selection, in order -->
-                    <DockPanel Margin="0,8,0,0">
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
-                            <Button Classes="ghost" Command="{Binding MoveAreaCommand}" CommandParameter="up" ToolTip.Tip="Earlier (frame order)">
-                                <c:Icon Data="{StaticResource I.ArrowUp}" />
-                            </Button>
-                            <Button Classes="ghost" Command="{Binding MoveAreaCommand}" CommandParameter="down" ToolTip.Tip="Later (frame order)">
-                                <c:Icon Data="{StaticResource I.ArrowDown}" />
-                            </Button>
-                            <Button Classes="ghost" Command="{Binding RemoveSelectedAreaCommand}" ToolTip.Tip="Drop this area (Del)">
-                                <c:Icon Data="{StaticResource I.Minus}" />
-                            </Button>
-                            <Button Classes="ghost" Command="{Binding ClearSelectionCommand}" ToolTip.Tip="Clear the selection (Esc)">
-                                <c:Icon Data="{StaticResource I.Trash}" />
-                            </Button>
-                        </StackPanel>
-                        <TextBlock Classes="caption" Text="{Binding SelectionText}" VerticalAlignment="Center" />
-                    </DockPanel>
-                    <ListBox ItemsSource="{Binding Areas}" SelectedItem="{Binding SelectedArea}" MaxHeight="320" Background="Transparent">
-                        <ListBox.ItemTemplate>
-                            <DataTemplate DataType="vm:ExtractArea">
+                        <StackPanel Spacing="0">
+                            <c:Field Header="Name">
+                                <TextBox Text="{Binding Name}" />
+                            </c:Field>
+                            <c:Field Header="Library" IsVisible="{Binding !IsTextureMode}">
+                                <Panel>
+                                    <ComboBox ItemsSource="{Binding Libraries}" SelectedItem="{Binding Library}" HorizontalAlignment="Stretch" IsVisible="{Binding HasLibraries}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate DataType="model:SpriteLibrary">
+                                                <TextBlock Text="{Binding Name}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
+                                    <TextBlock Classes="dim" Text="No image libraries yet" IsVisible="{Binding !HasLibraries}" VerticalAlignment="Center" />
+                                </Panel>
+                            </c:Field>
+
+                            <!-- sprites -->
+                            <StackPanel IsVisible="{Binding IsSpriteMode}" Spacing="6" Margin="0,4,0,0">
+                                <CheckBox IsChecked="{Binding Separate}" Content="One sprite per area" ToolTip.Tip="Off: all the areas together become one sprite (e.g. a tree made of several cells)" />
+                                <CheckBox IsChecked="{Binding Trim}" Content="Trim transparent edges" />
+                            </StackPanel>
+                            <!-- animation -->
+                            <StackPanel IsVisible="{Binding IsAnimationMode}">
+                                <c:Field Header="Frame (ms)">
+                                    <TextBox Text="{Binding FrameDuration, UpdateSourceTrigger=LostFocus}" ToolTip.Tip="How long each frame shows; fine-tune frames later in the pixel editor's timeline" />
+                                </c:Field>
+                            </StackPanel>
+                            <!-- texture -->
+                            <StackPanel IsVisible="{Binding IsTextureMode}" Spacing="6">
+                                <c:Field Header="Folder">
+                                    <TextBox Text="{Binding TextureFolder}" />
+                                </c:Field>
                                 <DockPanel>
-                                    <TextBlock DockPanel.Dock="Left" Classes="dim" Text="{Binding Number}" Width="24" VerticalAlignment="Center" />
-                                    <Border DockPanel.Dock="Left" Width="32" Height="32" Margin="0,0,8,0" Background="{StaticResource Bg}" CornerRadius="3">
-                                        <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" Margin="2" />
-                                    </Border>
-                                    <TextBlock Text="{Binding Text}" VerticalAlignment="Center" FontSize="12" />
+                                    <CheckBox DockPanel.Dock="Left" IsChecked="{Binding AddAsTerrain}" Content="Add terrain to" Margin="0,0,8,0" />
+                                    <ComboBox ItemsSource="{Binding TerrainSets}" SelectedItem="{Binding TerrainSet}" HorizontalAlignment="Stretch" IsEnabled="{Binding AddAsTerrain}">
+                                        <ComboBox.ItemTemplate>
+                                            <DataTemplate DataType="model:TerrainSet">
+                                                <TextBlock Text="{Binding Name}" />
+                                            </DataTemplate>
+                                        </ComboBox.ItemTemplate>
+                                    </ComboBox>
                                 </DockPanel>
-                            </DataTemplate>
-                        </ListBox.ItemTemplate>
-                    </ListBox>
-                </StackPanel>
-            </ScrollViewer>
+                            </StackPanel>
+                            <!-- tileset -->
+                            <StackPanel IsVisible="{Binding IsTilesetMode}" Spacing="6">
+                                <c:Field Header="Folder">
+                                    <TextBox Text="{Binding TilesetFolder}" />
+                                </c:Field>
+                                <CheckBox IsChecked="{Binding SkipEmptyTiles}" Content="Leave out empty cells" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- preview -->
+                        <Border Classes="well" Height="190" ClipToBounds="True" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                            <Panel>
+                                <Image Source="{Binding PreviewBitmap}" Stretch="Uniform" StretchDirection="Both" Margin="8" RenderOptions.BitmapInterpolationMode="None"
+                                       IsVisible="{Binding !IsAnimationMode}" />
+                                <c:AnimatedPreview Source="{Binding PreviewBitmap}" Frames="{Binding PreviewFrames}" Durations="{Binding PreviewDurations}"
+                                                   Revision="{Binding PreviewRevision}" Margin="8" IsVisible="{Binding IsAnimationMode}" />
+                            </Panel>
+                        </Border>
+                        <TextBlock Classes="dim small" Text="{Binding PreviewNote}" TextWrapping="Wrap" />
+
+
+                        <!-- the selection, in order (frames of an animation) -->
+                        <DockPanel Margin="0,8,0,0">
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
+                                <Button Classes="ghost" Command="{Binding MoveAreaCommand}" CommandParameter="up" ToolTip.Tip="Earlier (frame order)">
+                                    <c:Icon Data="{StaticResource I.ArrowUp}" />
+                                </Button>
+                                <Button Classes="ghost" Command="{Binding MoveAreaCommand}" CommandParameter="down" ToolTip.Tip="Later (frame order)">
+                                    <c:Icon Data="{StaticResource I.ArrowDown}" />
+                                </Button>
+                                <Button Classes="ghost" Command="{Binding RemoveSelectedAreaCommand}" ToolTip.Tip="Drop this area (Del)">
+                                    <c:Icon Data="{StaticResource I.Minus}" />
+                                </Button>
+                                <Button Classes="ghost" Command="{Binding ClearSelectionCommand}" ToolTip.Tip="Clear the selection (Esc)">
+                                    <c:Icon Data="{StaticResource I.Trash}" />
+                                </Button>
+                            </StackPanel>
+                            <TextBlock Classes="caption" Text="{Binding SelectionText}" VerticalAlignment="Center" />
+                        </DockPanel>
+                        <TextBlock Classes="help" IsVisible="{Binding !Areas.Count}"
+                                   Text="Click or drag over cells on the sheet to choose what to extract. Detect sprites finds them for you on sheets without a grid." />
+                        <ListBox ItemsSource="{Binding Areas}" SelectedItem="{Binding SelectedArea}" Background="Transparent">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate DataType="vm:ExtractArea">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Left" Classes="dim" Text="{Binding Number}" Width="24" VerticalAlignment="Center" />
+                                        <Border DockPanel.Dock="Left" Classes="well" Width="32" Height="32" Margin="0,0,8,0">
+                                            <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" Margin="2" />
+                                        </Border>
+                                        <TextBlock Classes="small" Text="{Binding Text}" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
         </Border>
 
         <c:PanelResizer DockPanel.Dock="Right" Target="{Binding #SidePanel}" Key="extract" MinSize="260" />
@@ -203,7 +215,7 @@
                     <TextBlock Classes="dim" Text="Gap" VerticalAlignment="Center" />
                     <TextBox Text="{Binding GapX, UpdateSourceTrigger=LostFocus}" Width="50" InnerLeftContent="x" ToolTip.Tip="Space between cells" />
                     <TextBox Text="{Binding GapY, UpdateSourceTrigger=LostFocus}" Width="50" InnerLeftContent="y" />
-                    <TextBlock Classes="faint" Text="{Binding GridText}" VerticalAlignment="Center" FontSize="12" />
+                    <TextBlock Classes="faint small" Text="{Binding GridText}" VerticalAlignment="Center" />
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="2" Margin="0,2,14,2">
                     <ToggleButton Classes="ghost" IsChecked="{Binding SnapToGrid}" ToolTip.Tip="Snap selections to grid cells (off: free rectangles)">
@@ -228,7 +240,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,2" ToolTip.Tip="A colour that counts as transparent background (Alt+click it in the image)">
                     <CheckBox IsChecked="{Binding KeyBackground}" Content="Background" IsEnabled="{Binding HasBackgroundColor}" />
                     <Border Classes="swatch" Width="18" Height="18" Background="{Binding BackgroundSwatch}" IsVisible="{Binding HasBackgroundColor}" />
-                    <TextBlock Classes="dim" Text="{Binding BackgroundText}" VerticalAlignment="Center" FontSize="12" />
+                    <TextBlock Classes="dim small" Text="{Binding BackgroundText}" VerticalAlignment="Center" />
                 </StackPanel>
             </WrapPanel>
         </Border>
@@ -237,7 +249,7 @@
         <Panel>
             <c:ExtractCanvas Name="Canvas" />
             <Border Classes="float hint" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="12" Padding="10,5">
-                <TextBlock Classes="dim" FontSize="12" TextWrapping="Wrap"
+                <TextBlock Classes="dim small" TextWrapping="Wrap"
                            Text="Click or drag over cells to select · Ctrl adds · Ctrl+click or right-click drops · Alt+click picks the background colour · wheel zooms, middle drag pans" />
             </Border>
             <Border Classes="float" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="12" Padding="4">

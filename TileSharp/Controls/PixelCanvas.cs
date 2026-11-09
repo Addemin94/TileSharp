@@ -200,6 +200,7 @@ public sealed class PixelCanvas : Control
 				var fa = tab.FocusArea;
 				var r = new Rect(fa.X, fa.Y, fa.Width, fa.Height);
 				ctx.FillRectangle(Checker(), r);
+				DrawReference(ctx, tab, r);
 				if (tab.OnionSkin && tab.PreviousFrameArea is { } prev)
 					using (ctx.PushOpacity(0.3))
 						ctx.DrawImage(tab.Bitmap, new Rect(prev.X, prev.Y, prev.Width, prev.Height), r);
@@ -225,6 +226,7 @@ public sealed class PixelCanvas : Control
 								ctx.DrawImage(tab.Bitmap, r);
 							}
 			ctx.FillRectangle(Checker(), area);
+			DrawReference(ctx, tab, area);
 			ctx.DrawImage(tab.Bitmap, area);
 			// tile animations: the previous frame's tile, faintly over the focused one
 			if (tab.OnionSkin && tab.PreviousFrameArea is { } prev && tab.IsTileset)
@@ -281,6 +283,23 @@ public sealed class PixelCanvas : Control
 
 	Bitmap? _floatingBitmap;
 	Image32? _floatingSource;
+
+	/// <summary>
+	/// The reference picture behind the pixels: fitted into the area keeping its shape, centred, then zoomed round its
+	/// centre and moved by its offset, faded.
+	/// </summary>
+	static void DrawReference(DrawingContext ctx, ImageTabViewModel tab, Rect area)
+	{
+		if (tab is not { ShowReference: true, Reference: { } bmp })
+			return;
+		double w = bmp.PixelSize.Width, h = bmp.PixelSize.Height;
+		double k = Math.Min(area.Width / w, area.Height / h) * Math.Max(0.01, tab.ReferenceScale / 100);
+		var fitted = new Rect(area.X + (area.Width - w * k) / 2 + tab.ReferenceX, area.Y + (area.Height - h * k) / 2 + tab.ReferenceY, w * k, h * k);
+		using (ctx.PushClip(area))
+		using (ctx.PushOpacity(Math.Clamp(tab.ReferencePercent / 100, 0, 1)))
+		using (ctx.PushRenderOptions(new Avalonia.Media.RenderOptions { BitmapInterpolationMode = BitmapInterpolationMode.HighQuality }))
+			ctx.DrawImage(bmp, new Rect(0, 0, w, h), fitted);
+	}
 
 	/// <summary>Line, rectangle and ellipse previews while dragging.</summary>
 	void DrawShapePreview(DrawingContext ctx, ImageTabViewModel tab, PixelToolsViewModel tools)
@@ -397,11 +416,16 @@ public sealed class PixelCanvas : Control
 			var a = tab.FocusArea;
 			ctx.DrawRectangle(null, FocusPen, new Rect(ImageToScreen(new Point(a.X, a.Y)), new Size(a.Width * Zoom, a.Height * Zoom)));
 		}
-		if (Tools?.Mirror == true)
+		if (Tools is { MirrorX: true } or { MirrorY: true })
 		{
 			var a = tab.FocusArea;
-			double mx = ImageToScreen(new Point(a.X + a.Width / 2.0, 0)).X;
-			ctx.DrawLine(MirrorPen, new Point(mx, ImageToScreen(new Point(0, a.Y)).Y), new Point(mx, ImageToScreen(new Point(0, a.Bottom)).Y));
+			var tl = ImageToScreen(new Point(a.X, a.Y));
+			var br = ImageToScreen(new Point(a.Right, a.Bottom));
+			var mid = ImageToScreen(new Point(a.X + a.Width / 2.0, a.Y + a.Height / 2.0));
+			if (Tools.MirrorX)
+				ctx.DrawLine(MirrorPen, new Point(mid.X, tl.Y), new Point(mid.X, br.Y));
+			if (Tools.MirrorY)
+				ctx.DrawLine(MirrorPen, new Point(tl.X, mid.Y), new Point(br.X, mid.Y));
 		}
 		if (tab.Selection is { IsEmpty: false } s)
 		{
@@ -449,16 +473,25 @@ public sealed class PixelCanvas : Control
 		return (a.X + Image32.Mod(x - a.X, a.Width), a.Y + Image32.Mod(y - a.Y, a.Height));
 	}
 
-	/// <summary>The point and, with Mirror on, its reflection across the tile's (or image's) vertical centre.</summary>
+	/// <summary>
+	/// The point and, with Mirror X / Mirror Y on, its reflections across the tile's (or image's) vertical and
+	/// horizontal centre (both: four points).
+	/// </summary>
 	IEnumerable<(int x, int y)> Mirrored(ImageTabViewModel tab, int x, int y)
 	{
 		yield return (x, y);
-		if (Tools?.Mirror != true)
+		bool mirrorX = Tools?.MirrorX == true, mirrorY = Tools?.MirrorY == true;
+		if (!mirrorX && !mirrorY)
 			yield break;
 		var a = _strokeTile.IsEmpty ? tab.FocusArea : _strokeTile;
 		int mx = a.X + (a.Width - 1 - Image32.Mod(x - a.X, a.Width));
-		if (mx != x)
+		int my = a.Y + (a.Height - 1 - Image32.Mod(y - a.Y, a.Height));
+		if (mirrorX && mx != x)
 			yield return (mx, y);
+		if (mirrorY && my != y)
+			yield return (x, my);
+		if (mirrorX && mirrorY && mx != x && my != y)
+			yield return (mx, my);
 	}
 
 	void Plot(ImageTabViewModel tab, int x, int y, Rgba c, int size)
@@ -521,6 +554,15 @@ public sealed class PixelCanvas : Control
 			e.Pointer.Capture(this);
 			return;
 		}
+		// Ctrl+drag moves the reference picture
+		if (Ctrl(e.KeyModifiers) && point.Properties.IsLeftButtonPressed && tab is { HasReference: true, ShowReference: true })
+		{
+			_movingReference = true;
+			_referenceGrab = _mouse;
+			_referenceStart = new Point(tab.ReferenceX, tab.ReferenceY);
+			e.Pointer.Capture(this);
+			return;
+		}
 		bool right = point.Properties.IsRightButtonPressed;
 		if (!right && !point.Properties.IsLeftButtonPressed)
 			return;
@@ -548,7 +590,10 @@ public sealed class PixelCanvas : Control
 			case PixelTool.Picker:
 				if (inside)
 				{
+					// where nothing is drawn, the reference picture's own colour (unfaded)
 					var picked = img.Get(x, y);
+					if (picked.A == 0 && ReferenceColor(tab, x, y) is { } underneath)
+						picked = underneath;
 					if (right)
 						tools.Secondary = picked;
 					else
@@ -634,6 +679,13 @@ public sealed class PixelCanvas : Control
 			InvalidateVisual();
 			return;
 		}
+		if (_movingReference && _tab is { } dragged)
+		{
+			var by = (_mouse - _referenceGrab) / Zoom;
+			dragged.ReferenceX = Math.Round(_referenceStart.X + by.X, 2);
+			dragged.ReferenceY = Math.Round(_referenceStart.Y + by.Y, 2);
+			return;
+		}
 		if (_tab is not { } tab || Tools is not { } tools || !moved)
 		{
 			InvalidateVisual();
@@ -666,6 +718,7 @@ public sealed class PixelCanvas : Control
 		base.OnPointerReleased(e);
 		e.Pointer.Capture(null);
 		_panning = false;
+		_movingReference = false;
 		if (_tab is not { } tab || Tools is not { } tools)
 			return;
 		if (_stroke != null)
@@ -715,6 +768,12 @@ public sealed class PixelCanvas : Control
 		if (_tab == null)
 			return;
 		var pos = e.GetPosition(this);
+		if (Ctrl(e.KeyModifiers) && _tab is { HasReference: true, ShowReference: true } tab)
+		{
+			ZoomReference(tab, ScreenToImage(pos), Math.Pow(1.1, e.Delta.Y));
+			e.Handled = true;
+			return;
+		}
 		var before = ScreenToImage(pos);
 		// whole-number zoom steps keep pixels crisp
 		double zoom = e.Delta.Y > 0 ? (Zoom < 1 ? 1 : Math.Min(96, Math.Round(Zoom * 1.25 + 0.5))) : (Zoom <= 1 ? 0.5 : Math.Max(1, Math.Round(Zoom / 1.25)));
@@ -723,6 +782,54 @@ public sealed class PixelCanvas : Control
 		UpdateZoomText();
 		e.Handled = true;
 		InvalidateVisual();
+	}
+
+	static bool Ctrl(KeyModifiers m) => m.HasFlag(KeyModifiers.Control) || m.HasFlag(KeyModifiers.Meta);
+
+	bool _movingReference;
+	Point _referenceGrab, _referenceStart;
+
+	/// <summary>Zooms the reference picture by a factor, keeping the image point <paramref name="at"/> (under the pointer) in place.</summary>
+	public static void ZoomReference(ImageTabViewModel tab, Point at, double factor)
+	{
+		double scale = Math.Clamp(tab.ReferenceScale * factor, 1, 2000);
+		double k = scale / tab.ReferenceScale;
+		if (k == 1)
+			return;
+		var area = ReferenceArea(tab);
+		// the picture is centred on the area's centre plus its offset; scale that centre's distance from the pointer
+		var centre = new Point(area.Center.X + tab.ReferenceX, area.Center.Y + tab.ReferenceY);
+		var moved = at - (at - centre) * k;
+		tab.ReferenceScale = Math.Round(scale, 2);
+		tab.ReferenceX = Math.Round(moved.X - area.Center.X, 2);
+		tab.ReferenceY = Math.Round(moved.Y - area.Center.Y, 2);
+	}
+
+	/// <summary>The reference picture's colour under an image pixel's centre, or null where it isn't shown.</summary>
+	public static Rgba? ReferenceColor(ImageTabViewModel tab, int x, int y)
+	{
+		if (tab is not { ShowReference: true, ReferencePixels: { } pic })
+			return null;
+		var area = ReferenceArea(tab);
+		var at = new Point(x + 0.5, y + 0.5);
+		if (!area.Contains(at))
+			return null;
+		// the same placement as drawing: fitted, centred, zoomed, moved
+		double k = Math.Min(area.Width / pic.Width, area.Height / pic.Height) * Math.Max(0.01, tab.ReferenceScale / 100);
+		double left = area.X + (area.Width - pic.Width * k) / 2 + tab.ReferenceX, top = area.Y + (area.Height - pic.Height * k) / 2 + tab.ReferenceY;
+		int rx = (int)Math.Floor((at.X - left) / k), ry = (int)Math.Floor((at.Y - top) / k);
+		return rx >= 0 && ry >= 0 && rx < pic.Width && ry < pic.Height ? pic.Get(rx, ry) : null;
+	}
+
+	/// <summary>Where the reference is fitted: the focused frame in frame view, else the whole image.</summary>
+	static Rect ReferenceArea(ImageTabViewModel tab)
+	{
+		if (tab.FrameView && tab.Doc.HasTiles)
+		{
+			var fa = tab.FocusArea;
+			return new Rect(fa.X, fa.Y, fa.Width, fa.Height);
+		}
+		return new Rect(0, 0, tab.Doc.Image.Width, tab.Doc.Image.Height);
 	}
 
 	protected override void OnKeyDown(KeyEventArgs e)

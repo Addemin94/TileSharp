@@ -149,7 +149,7 @@
                         </ComboBox.ItemTemplate>
                     </ComboBox>
                 </c:Field>
-                <TextBlock Classes="dim" FontSize="12" Text="Drag over the variations to use (picked at random):" />
+                <TextBlock Classes="dim small" Text="Drag over the variations to use (picked at random):" />
                 <ScrollViewer HorizontalScrollBarVisibility="Auto" MaxHeight="150">
                     <c:TilesetView Source="{Binding TilesetBitmap}" Tileset="{Binding Tileset}" Selection="{Binding Selection}" Scale="1" HorizontalAlignment="Left" />
                 </ScrollViewer>
@@ -180,24 +180,27 @@
 
     <DockPanel>
         <!-- ============================ settings and rules ============================ -->
-        <Border Name="SidePanel" DockPanel.Dock="Right" Width="360" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1,0,0,0">
+        <Border Name="SidePanel" Classes="side-panel" DockPanel.Dock="Right" Width="360" BorderThickness="1,0,0,0">
             <DockPanel DataContext="{Binding ActiveGenerator}" x:DataType="vm:GeneratorTabViewModel">
-                <Border DockPanel.Dock="Bottom" Padding="14,10" BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0">
+                <Border Classes="panel-header divided">
+                    <TextBlock Classes="panel-title" Text="Generate Map" />
+                </Border>
+                <Border Classes="panel-footer">
                     <StackPanel Spacing="6">
-                        <TextBlock Classes="dim" FontSize="12" TextTrimming="CharacterEllipsis">
+                        <TextBlock Classes="dim small" TextTrimming="CharacterEllipsis">
                             <Run Text="Writes" />
                             <Run Text="{Binding PathPreview}" Foreground="{StaticResource Text}" />
                         </TextBlock>
-                        <Button Classes="primary" Command="{Binding CreateCommand}" IsEnabled="{Binding IsValid}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" Padding="10,6">
+                        <Button Classes="primary" Command="{Binding CreateCommand}" IsEnabled="{Binding IsValid}" ToolTip.Tip="Write the map and open it">
                             <StackPanel Orientation="Horizontal" Spacing="6">
-                                <c:Icon Data="{StaticResource I.Generate}" Foreground="White" />
-                                <TextBlock Text="Create map" Foreground="White" />
+                                <c:Icon Data="{StaticResource I.Generate}" />
+                                <TextBlock Text="Create Map" />
                             </StackPanel>
                         </Button>
                     </StackPanel>
                 </Border>
                 <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Margin="14,12" Spacing="8">
+                    <StackPanel Margin="{StaticResource PanelPadding}" Spacing="8">
                         <!-- map -->
                         <TextBlock Classes="caption" Text="MAP" />
                         <StackPanel Spacing="0">
@@ -213,7 +216,7 @@
                                               ToolTip.Tip="Type the size in cells, or in pixels (e.g. 2560 × 1440 px)" />
                                 </Grid>
                             </c:Field>
-                            <TextBlock Classes="dim" FontSize="12" Text="{Binding SizeText}" Margin="92,0,0,4" TextWrapping="Wrap" />
+                            <TextBlock Classes="dim small" Text="{Binding SizeText}" Margin="92,0,0,4" TextWrapping="Wrap" />
                             <c:Field Header="Cell size">
                                 <TextBox Text="{Binding TileSize, UpdateSourceTrigger=LostFocus}" InnerRightContent="px" />
                             </c:Field>
@@ -292,7 +295,7 @@
                                     <c:Icon Data="{StaticResource I.Undo}" />
                                 </Button>
                             </StackPanel>
-                            <TextBlock Classes="dim" FontSize="12" Text="Bands, lowest first: how much each covers" VerticalAlignment="Center" />
+                            <TextBlock Classes="dim small" Text="Bands, lowest first: how much each covers" VerticalAlignment="Center" />
                         </DockPanel>
                         <ItemsControl ItemsSource="{Binding Bands}">
                             <ItemsControl.ItemTemplate>
@@ -334,12 +337,12 @@
                             </Button>
                             <TextBlock Classes="caption" Text="RULES · RUN TOP TO BOTTOM" VerticalAlignment="Center" />
                         </DockPanel>
-                        <TextBlock Classes="dim" FontSize="12" TextWrapping="Wrap" IsVisible="{Binding !HasRules}"
+                        <TextBlock Classes="dim small" TextWrapping="Wrap" IsVisible="{Binding !HasRules}"
                                    Text="No rules: just terrain. Add structures, roads that connect them, and sprites or detail tiles that keep near or away from them." />
                         <ItemsControl ItemsSource="{Binding Rules}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate DataType="vm:RuleItem">
-                                    <Border Background="{StaticResource Bg}" CornerRadius="6" Padding="10,6,10,8" Margin="0,0,0,8" BorderBrush="{StaticResource Line}" BorderThickness="1">
+                                    <Border Classes="well" Padding="10,6,10,8" Margin="0,0,0,8" BorderBrush="{StaticResource Line}" BorderThickness="1">
                                         <StackPanel Spacing="4">
                                             <DockPanel>
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
@@ -382,12 +385,12 @@
                     <Button Classes="ghost" Click="OnZoomOut" ToolTip.Tip="Zoom out (−)">
                         <c:Icon Data="{StaticResource I.Minus}" />
                     </Button>
-                    <TextBlock Name="ZoomText" Text="100%" MinWidth="52" TextAlignment="Center" VerticalAlignment="Center" FontSize="12" />
+                    <TextBlock Classes="small" Name="ZoomText" Text="100%" MinWidth="52" TextAlignment="Center" VerticalAlignment="Center" />
                     <Button Classes="ghost" Click="OnZoomIn" ToolTip.Tip="Zoom in (+)">
                         <c:Icon Data="{StaticResource I.Plus}" />
                     </Button>
                     <Button Classes="ghost" Click="OnActualSize" ToolTip.Tip="Actual size (100%)" Padding="6,4">
-                        <TextBlock Text="1:1" FontSize="12" />
+                        <TextBlock Classes="small" Text="1:1" />
                     </Button>
                     <Button Classes="ghost" Click="OnFit" ToolTip.Tip="Fit the whole map (Home, or double-click)">
                         <c:Icon Data="{StaticResource I.Fit}" />
@@ -396,9 +399,9 @@
             </Border>
             <Border Classes="float hint" HorizontalAlignment="Stretch" VerticalAlignment="Bottom" Margin="12" Padding="10,5">
                 <DockPanel>
-                    <TextBlock DockPanel.Dock="Left" Classes="dim" FontSize="12" Text="Generating…  " IsVisible="{Binding IsBusy}" />
-                    <TextBlock DockPanel.Dock="Right" Classes="dim" FontSize="12" Text="{Binding HoverText}" Margin="12,0,0,0" />
-                    <TextBlock Classes="dim" FontSize="12" Text="{Binding PreviewText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PreviewText}" />
+                    <TextBlock DockPanel.Dock="Left" Classes="dim small" Text="Generating…  " IsVisible="{Binding IsBusy}" />
+                    <TextBlock DockPanel.Dock="Right" Classes="dim small" Text="{Binding HoverText}" Margin="12,0,0,0" />
+                    <TextBlock Classes="dim small" Text="{Binding PreviewText}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding PreviewText}" />
                 </DockPanel>
             </Border>
         </Panel>

@@ -4,7 +4,7 @@
         xmlns:views="using:TileSharp.Views"
         x:Class="TileSharp.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/tilesharp.ico"
         Width="1560" Height="940" MinWidth="900" MinHeight="560"
         Background="{StaticResource Bg}"
         Title="{Binding Title}">
