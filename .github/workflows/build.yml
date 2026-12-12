@@ -1,0 +1,89 @@
+name: Build
+
+# Every push to main builds the Linux AppImage and publishes the web app to GitHub Pages. A tag like v1.2.0 also
+# attaches the AppImage to a GitHub release. Pull requests build both, without publishing anything.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  appimage:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # for the release on tags
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Install appimagetool
+        run: |
+          curl -fsSL -o /usr/local/bin/appimagetool \
+            https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x /usr/local/bin/appimagetool
+
+      - name: Build the AppImage
+        run: build/appimage.sh
+        env:
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || github.sha }}
+          APPIMAGE_EXTRACT_AND_RUN: 1 # the runners have no FUSE to mount appimagetool's own AppImage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TileSharp-x86_64.AppImage
+          path: publish/TileSharp-x86_64.AppImage
+          if-no-files-found: error
+
+      - name: Attach to the release
+        if: github.ref_type == 'tag'
+        run: gh release create "$GITHUB_REF_NAME" publish/TileSharp-x86_64.AppImage --generate-notes --verify-tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+
+      # without the WebAssembly build tools Skia isn't linked in, and the page doesn't render
+      - name: Install the WebAssembly build tools
+        run: dotnet workload install wasm-tools
+
+      - name: Publish the web app
+        run: dotnet publish TileSharp.Browser -c Release -o publish/browser
+
+      # Pages compresses on its own and never serves the precompressed copies
+      - name: Drop precompressed files
+        run: find publish/browser/wwwroot \( -name '*.br' -o -name '*.gz' \) -delete
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: publish/browser/wwwroot
+
+  pages:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: web
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

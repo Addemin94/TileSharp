@@ -27,11 +27,16 @@ dotnet run --project TileSharp.Browser
 dotnet publish TileSharp.Browser -c Release -o publish/browser
 python3 -m http.server 5400 -d publish/browser/wwwroot   # then open http://localhost:5400
 
+# Linux AppImage, self-contained (needs appimagetool): writes publish/TileSharp-x86_64.AppImage
+build/appimage.sh
+
 # tests: the core, plus a headless run of the real UI that saves screenshots
 TILESHARP_SHOTS=/tmp/tilesharp-shots dotnet test
 ```
 
 The browser app needs .NET's WebAssembly build tools. Install them once with `sudo dotnet workload install wasm-tools`. Without them the project still compiles, but Skia, the graphics engine, isn't linked in: you'll see a `NativeFileReference ... won't be linked` warning, and the page won't render. In the browser, *Open Folder…* needs the File System Access API, which means Chrome or Edge.
+
+GitHub Actions (`.github/workflows/build.yml`) builds the AppImage and the web app on every push and pull request. Pushes to `main` also publish the web app to GitHub Pages, and a `v*` tag attaches the AppImage to a GitHub release.
 
 ## Projects
 
