@@ -2,6 +2,8 @@
 
 A map editor for 2D games, written in C# with [Avalonia](https://avaloniaui.net/) 11.3. The same code runs as a **desktop app** (Linux, Windows, macOS) and as a **web app** (WebAssembly).
 
+**Try it in your browser: <https://addemin94.github.io/TileSharp/>** (Chrome or Edge for opening folders). A Linux AppImage of each release is on the [releases page](https://github.com/Addemin94/TileSharp/releases).
+
 * Terrain that blends between neighbouring cells
 * Tile layers that you stamp from tilesets
 * Objects: sprites, tiles, points, circles, rectangles, ellipses, polygons, paths and text, turned, aligned and copied between maps
@@ -704,3 +706,7 @@ The editor draws the map with the same `MapRenderer` the exporters use, so what 
 * Chunks re-render in parallel on all cores, within a 12 ms budget per frame, nearest the pointer first. Panning, zooming and painting never block on a full redraw.
 * Only a sprite being dragged, plus shapes and selection outlines, are drawn live. Avalonia composites everything on the GPU.
 * `TileSharp.Core` is always built with optimizations, even in Debug, because its pixel loops are hot.
+
+## License
+
+TileSharp is under the [MIT License](LICENSE).
