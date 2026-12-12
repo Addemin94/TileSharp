@@ -11,6 +11,7 @@ public static class ProjectTemplate
 {
 	public const string Empty = "empty";
 	public const string Starter = "starter";
+	public const string Showcase = "showcase";
 }
 
 /// <summary>
@@ -18,7 +19,7 @@ public static class ProjectTemplate
 /// so the caller decides where they go (desktop folder, browser folder handle, tests).
 /// The starter art is generated here, so it is original and free to use.
 /// </summary>
-public static class ProjectTemplates
+public static partial class ProjectTemplates
 {
 	/// <summary>Creates a project from a registered template (built-in or from a plugin).</summary>
 	public static (Project project, List<ExportFile> files) Create(string name, string templateId) =>
@@ -29,6 +30,15 @@ public static class ProjectTemplates
 	const int T = 16;
 
 	internal static (Project, List<ExportFile>) Starter(string name)
+	{
+		var (project, files, village) = StarterContent(name);
+		files.Add(new("maps/village.tsmap", MapFile.Write(village)));
+		files.InsertRange(0, ProjectFile.Files(project));
+		return (project, files);
+	}
+
+	/// <summary>The starter's project, art and village map, before they're written (the showcase builds on them).</summary>
+	static (Project project, List<ExportFile> files, MapDocument village) StarterContent(string name)
 	{
 		var files = new List<ExportFile>();
 		var project = new Project { Name = name, MapsFolder = "maps" };
@@ -103,9 +113,7 @@ public static class ProjectTemplates
 		project.ExportProfiles.Add(tiled);
 		project.DefaultExportProfile = "default";
 
-		files.Add(new("maps/village.tsmap", MapFile.Write(VillageMap(project))));
-		files.InsertRange(0, ProjectFile.Files(project));
-		return (project, files);
+		return (project, files, VillageMap(project));
 	}
 
 	// ======================================================================== terrain textures (64 x 64, tileable)

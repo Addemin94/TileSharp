@@ -454,15 +454,17 @@ public sealed class MapCanvas : Control
 
 	// ------------------------------------------------------------- collision overlay
 
-	static readonly IBrush CollisionFill = new SolidColorBrush(Color.FromArgb(95, 255, 40, 64));
-	static readonly Color CollisionLine = Color.FromArgb(200, 255, 80, 96);
-	Core.Collisions.CollisionMap? _collision;
-	(int x, int y, int w, int h, int version) _collisionKey;
+	static readonly IBrush CollisionFill = new SolidColorBrush(Color.FromArgb(120, 255, 40, 64));
+	Geometry? _collision;
+	(int x, int y, int w, int h, int version, int resolution) _collisionKey;
 	int _collisionVersion;
 
 	void CollisionOutdated() => _collisionVersion++;
 
-	/// <summary>What blocks, as merged red rectangles; worked out for the visible cells only, again after edits.</summary>
+	/// <summary>
+	/// What blocks, in red; worked out for the visible cells only, again after edits. The grid is fine enough to follow
+	/// the shapes on screen (sub-cells of 3 screen pixels at most), while the export keeps its own, coarser grid.
+	/// </summary>
 	void DrawCollision(DrawingContext ctx, MapTabViewModel tab, Rect view)
 	{
 		var d = tab.Map;
@@ -481,20 +483,28 @@ public sealed class MapCanvas : Control
 		}
 		if (x1 <= x0 || y1 <= y0)
 			return;
+		// sub-cells per cell: a power of two keeping them at 3 screen pixels or less (so zooming out costs no more)
+		int resolution = Math.Clamp((int)System.Numerics.BitOperations.RoundUpToPowerOf2((uint)Math.Ceiling(ts * Zoom / 3)), 2, 8);
 		// a little extra around the view, so panning a few cells doesn't rebuild it
-		var key = (x0 - x0 % 8 - 8, y0 - y0 % 8 - 8, x1 - x0 + 24, y1 - y0 + 24, _collisionVersion);
+		var key = (x0 - x0 % 8 - 8, y0 - y0 % 8 - 8, x1 - x0 + 24, y1 - y0 + 24, _collisionVersion, resolution);
 		if (_collision == null || _collisionKey != key)
 		{
 			_collisionKey = key;
-			_collision = Core.Collisions.CollisionMap.Build(d, tab.Session.Project, tab.Session.Assets, 2, key.Item1, key.Item2, key.Item3, key.Item4);
+			var map = Core.Collisions.CollisionMap.Build(d, tab.Session.Project, tab.Session.Assets, resolution, key.Item1, key.Item2, key.Item3, key.Item4);
+			// one geometry of the merged rectangles (they don't overlap), drawn in one go every frame
+			var shape = new StreamGeometry();
+			using (var g = shape.Open())
+				foreach (var (x, y, w, h) in map.WorldRects())
+				{
+					g.BeginFigure(new Point(x, y), true);
+					g.LineTo(new Point(x + w, y));
+					g.LineTo(new Point(x + w, y + h));
+					g.LineTo(new Point(x, y + h));
+					g.EndFigure(true);
+				}
+			_collision = shape;
 		}
-		var pen = new Pen(new SolidColorBrush(CollisionLine), 1 / Zoom);
-		foreach (var (x, y, w, h) in _collision.WorldRects())
-		{
-			var r = new Rect(x, y, w, h);
-			if (r.Intersects(view))
-				ctx.DrawRectangle(CollisionFill, pen, r);
-		}
+		ctx.DrawGeometry(CollisionFill, null, _collision);
 	}
 
 	List<(int band, int x, int y)> _visibleChunks = new();

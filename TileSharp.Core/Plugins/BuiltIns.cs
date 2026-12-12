@@ -28,6 +28,7 @@ internal static class BuiltIns
 		Registry.AddExporter(Registry.BuiltIn, new Export.CsvExporter());
 		Registry.AddExporter(Registry.BuiltIn, new Export.GodotExporter());
 		Registry.AddTemplate(Registry.BuiltIn, new StarterTemplate());
+		Registry.AddTemplate(Registry.BuiltIn, new ShowcaseTemplate());
 		Registry.AddTemplate(Registry.BuiltIn, new EmptyTemplate());
 	}
 }
@@ -602,6 +603,16 @@ internal sealed class StarterTemplate : IProjectTemplate
 	public string Icon => "I.Map";
 	public int Order => 0;
 	public (Project project, List<ExportFile> files) Create(string projectName) => ProjectTemplates.Starter(projectName);
+}
+
+internal sealed class ShowcaseTemplate : IProjectTemplate
+{
+	public string Id => ProjectTemplate.Showcase;
+	public string DisplayName => "Showcase";
+	public string Description => "The starter village and two more maps in a world, using every feature: surfaces, animated and edge terrains, structures, automapping, templates, classes and every export.";
+	public string Icon => "I.World";
+	public int Order => 5;
+	public (Project project, List<ExportFile> files) Create(string projectName) => ProjectTemplates.Showcase(projectName);
 }
 
 internal sealed class EmptyTemplate : IProjectTemplate

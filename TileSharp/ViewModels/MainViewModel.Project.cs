@@ -59,9 +59,12 @@ public partial class MainViewModel
 			IsBusy = false;
 		}
 		await OpenWorkspaceAsync(ws);
-		Status = template == Core.Templates.ProjectTemplate.Starter
-			? $"Created {name} from the starter template: a sample village, tiles, props and animations to play with"
-			: $"Created {name}. Start with New Map (Ctrl+N).";
+		Status = template switch
+		{
+			Core.Templates.ProjectTemplate.Starter => $"Created {name} from the starter template: a sample village, tiles, props and animations to play with",
+			Core.Templates.ProjectTemplate.Showcase => $"Created {name} from the showcase: three maps in a world, using every feature. The Project window lists them all.",
+			_ => $"Created {name}. Start with New Map (Ctrl+N).",
+		};
 	}
 
 	[RelayCommand]

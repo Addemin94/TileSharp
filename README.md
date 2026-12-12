@@ -35,7 +35,7 @@ The browser app needs .NET's WebAssembly build tools. Install them once with `su
 
 ## Projects
 
-**New Project…** is on the welcome screen, in the main menu and in the project switcher (Ctrl+Shift+N). It creates a folder named after the project inside the location you pick, and refuses an existing folder that isn't empty. There are two templates:
+**New Project…** is on the welcome screen, in the main menu and in the project switcher (Ctrl+Shift+N). It creates a folder named after the project inside the location you pick, and refuses an existing folder that isn't empty. There are three templates:
 
 * **Starter:** a playable-looking sample village with original generated pixel art, free to use:
   * terrain textures and an "Overworld" terrain set (grass, dirt, cobblestone, and animated water)
@@ -50,6 +50,26 @@ The browser app needs .NET's WebAssembly build tools. Install them once with `su
   * a props image library: trees, bushes, rocks, a chest, a sign, barrels and crates, and animated lamps, a campfire and a slime
   * markers with custom properties
   * two export profiles, PNG + JSON and Tiled
+* **Showcase:** the starter's village plus two more maps in a world, using every feature, so each one can be looked at in a working project:
+  * three maps in the *Overworld* world: the village (wraps both ways), a woodland that wraps east to west on a background colour, and a dungeon, the *Wyrm's Lair*
+  * terrains:
+    * edge shapes and priorities, and an animated *Lava* texture
+    * a *Lake* drawn by a surface: drifting water, shore foam and sparkles
+    * dirt over grass baked into a sheet of static tiles
+    * a *Dungeon* edge set whose walls join their neighbours
+  * tiles and images:
+    * tile classes, chances and properties, and collisions of several shapes, including a polygon
+    * the props library used as a tileset, tile animations extracted to a library of their own, and two saved stamps
+  * data types: the *Direction* and *Element* enums, the *Stats*, *Enemy*, *Treasure* and *Route* classes, and a property of every type
+  * object templates (*Slime* and *Chest*) placed on the maps, one of them overriding its template
+  * a *Cottage* and a *Pond* structure placed on a structure layer
+  * automapping rules (one switched off), already run, and saved generator settings (*Generate Map* opens with them)
+  * layers:
+    * a tinted group
+    * clouds on an image layer with parallax, opacity, offset and tint
+    * a locked layer, a hidden layer, and layer properties
+  * every object kind: text, ellipse, polygon, path, tile objects (one from the props library, turned and flipped), points, circles and rectangles
+  * export profiles covering every format (PNG, thumbnail, JSON, collision with options, Tiled TMJ and TMX, Lua, CSV, Godot)
 * **Empty:** just `tilesharp.project` and a terrain set of plain colours, with a PNG + JSON export profile.
 
 Any folder can be a project. TileSharp keeps the shared settings in `tilesharp.project` at the folder's root. That file is created on the first save. It holds:
